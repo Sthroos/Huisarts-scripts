@@ -30,6 +30,7 @@ Deze handleiding beschrijft alle scripts van de Promedico ASP Helper extensie. E
 22. [Zorgdomein Quick Menu](#22-zorgdomein-quick-menu)
 23. [Tarieven bijwerken](#23-tarieven-bijwerken)
 24. [Dubbele medicatie samenvoegen](#24-dubbele-medicatie-samenvoegen)
+25. [Episodes samenvoegen](#25-episodes-samenvoegen)
 
 ---
 
@@ -649,6 +650,20 @@ Voeg `tarieven/<jaar>.json` toe (zelfde structuur, met `bronnen`), verwijder het
 4. Per aangevinkt middel opent het script een regel, klikt op *Samenvoegen* en voegt **alle kandidaten** samen die Promedico daar toont.
 
 > **Let op:** welke regels samengaan, bepaalt Promedico in het samenvoegscherm; in de test waren dat alleen regels van hetzelfde product (10 mg en 50 mg, of tablet en zetpil, bleven apart). Samenvoegen is niet terug te draaien. Werkt alleen op de patiënt die open staat. Er wordt niets opgeslagen buiten Promedico.
+
+---
+
+## 25. Episodes samenvoegen
+
+**Waar te vinden:** Medisch dossier > Episoden van een geopende patiënt. Rechtsonder verschijnt de knop **Episodes samenvoegen**. Standaard uit; zet het script aan in de popup.
+
+**Hoe het werkt:**
+1. Het script groepeert de episodes uit het overzicht op ICPC-code (2 of meer episodes met dezelfde code).
+2. Groepen met een episode *ALGEMEEN JOURNAAL* worden overgeslagen.
+3. Per groep kies je met een keuzerondje welke episode overblijft (voorgeselecteerd: de meest recente datum); de andere worden erin samengevoegd.
+4. Per ICPC-code staat er een vinkje. Vink uit wat je niet wilt samenvoegen en klik op **Geselecteerde samenvoegen**. Is het overzicht intussen veranderd, dan wordt die groep overgeslagen.
+
+> **Let op:** de overblijvende episode behoudt haar eigen omschrijving en kenmerken. Controleer in het overzicht of dat de goede is. Samenvoegen is niet terug te draaien. Werkt alleen op de patiënt die open staat.
 
 ---
 
