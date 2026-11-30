@@ -94,6 +94,10 @@
     return !!el && el.getClientRects().length > 0;
   }
 
+  function jaKnop() {
+    return zoekAlle('button.gwt-Button, button, input[type="button"]')
+      .find(b => zichtbaar(b) && (b.textContent || b.value || '').trim() === 'Ja') || null;
+  }
 
   const pauze = ms => new Promise(r => setTimeout(r, ms));
 
@@ -175,18 +179,8 @@
     if (!radio.checked) throw new Error(`ICPC ${groep.icpc}: doelepisode kiezen mislukt`);
 
     const knop = await wachtOp(() => { const k = zoek(SEL.samenvoegen); return zichtbaar(k) ? k : null; }, 'knop Samenvoegen');
-    // Dit scherm vraagt bevestiging met de browser-confirm() van de pagina. De gebruiker
-    // heeft al in ons overzicht bevestigd; alleen tijdens deze stap antwoordt confirm() 'ja'.
-    const win = knop.ownerDocument.defaultView;
-    const origineel = win.confirm;
-    let bevestigd = false;
-    win.confirm = () => { bevestigd = true; return true; };
-    try {
-      klik(knop);
-      await wachtOp(() => bevestigd, 'bevestigingsvraag');
-    } finally {
-      win.confirm = origineel;
-    }
+    klik(knop);
+    klik(await wachtOp(jaKnop, 'bevestigingsvraag'));
 
     // Klaar als we terug zijn in het overzicht en de samengevoegde episodes weg zijn.
     const weg = groep.episodes.filter(e => e.id !== groep.doelId).map(e => e.id);
