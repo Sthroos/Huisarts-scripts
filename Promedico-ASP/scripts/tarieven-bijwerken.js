@@ -445,7 +445,7 @@
 
   async function voerPlanUit(plan, keuzes, jaarData, log) {
     const teDoen = plan.regels
-      .filter(r => r.actie === 'toevoegen' || r.actie === 'einddatum')
+      .filter(r => (r.actie === 'toevoegen' || r.actie === 'einddatum') && keuzes.wijzigen.has(r.prestatie.vektis))
       .map(r => ({ lijst: r.lijst, vektis: r.prestatie.vektis, bedrag: r.bedrag }));
 
     for (const lijst of LIJSTEN) {
@@ -628,6 +628,10 @@
     const actieRegels = plan.regels.filter(r => r.actie !== 'overslaan');
     const activeren = new Set(plan.inactief.filter(r => r.standaardAan).map(r => r.prestatie.vektis));
     const deactiveren = new Set();
+    // Codes met alleen een CTG-rij krijgen hun tarief van Promedico (landelijk); een
+    // Praktijk-rij zou een latere NZa-correctie overschrijven. Daarom standaard uit.
+    const heeftPraktijk = r => r.rijen.some(x => x.tariefVoor === 'Praktijk');
+    const wijzigen = new Set(actieRegels.filter(r => r.actie !== 'conflict' && heeftPraktijk(r)).map(r => r.prestatie.vektis));
 
     const vinkje = (set, code, aan) => {
       const v = el('input', { type: 'checkbox' });
@@ -643,9 +647,12 @@
       el('p', {}, `${actieRegels.length} van ${plan.regels.length} actieve codes vragen een wijziging. ` +
         `Nieuwe rijen: ${data.geldigVan} t/m ${data.geldigTot}.`),
       el('h4', {}, 'Wijzigingen'),
+      el('p', { class: 'nb' }, 'Alleen aangevinkte codes worden opgeslagen. Codes met alleen een CTG-rij staan standaard uit: ' +
+        'het landelijke tarief zet Promedico zelf klaar (meestal in december).'),
       el('table', {},
-        el('tr', {}, el('th', {}, 'Code'), el('th', {}, 'Omschrijving'), el('th', {}, 'Huidig'), el('th', {}, 'Nieuw'), el('th', {}, 'Actie')),
+        el('tr', {}, el('th', {}, ''), el('th', {}, 'Code'), el('th', {}, 'Omschrijving'), el('th', {}, 'Huidig'), el('th', {}, 'Nieuw'), el('th', {}, 'Actie')),
         actieRegels.map(r => el('tr', {},
+          el('td', {}, r.actie === 'conflict' ? '' : vinkje(wijzigen, r.prestatie.vektis, wijzigen.has(r.prestatie.vektis))),
           el('td', {}, r.prestatie.vektis), el('td', {}, r.prestatie.omschrijving),
           el('td', { style: 'white-space:pre' }, huidig(r)), el('td', {}, euro(r.bedrag)),
           el('td', {}, label[r.actie], r.reden ? el('div', { class: 'nb' }, r.reden) : '')))),
@@ -676,7 +683,7 @@
 
     paneel.zet(nodes, [
       el('button', { onclick: () => paneel.sluit() }, 'Sluiten zonder opslaan'),
-      el('button', { class: 'primair', onclick: () => uitvoeren(paneel, plan, { activeren, deactiveren }, data) }, 'Wijzigingen opslaan')
+      el('button', { class: 'primair', onclick: () => uitvoeren(paneel, plan, { wijzigen, activeren, deactiveren }, data) }, 'Wijzigingen opslaan')
     ]);
   }
 
