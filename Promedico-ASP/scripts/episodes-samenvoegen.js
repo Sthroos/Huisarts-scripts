@@ -5,7 +5,8 @@
 //   1. Het episodeoverzicht lezen en groeperen op ICPC-code (≥2 episodes).
 //      Groepen met een "ALGEMEEN JOURNAAL"-episode worden overgeslagen.
 //   2. Doel per groep: de episode met de meest recente datum (zichtbaar in het overzicht).
-//   3. Na één bevestiging per groep: episodes aanvinken, doel kiezen, samenvoegen.
+//   3. Overzicht met per groep een vinkje; voor de aangevinkte groepen: episodes
+//      aanvinken, doel kiezen, samenvoegen.
 //
 // Patiëntgegevens blijven in module-variabelen (zie Architecture.md §4).
 
@@ -205,6 +206,7 @@
     #ph-epi-paneel button.primair { background:#1D58CB; color:#fff; border-color:#1D58CB; }
     #ph-epi-paneel ul { margin:4px 0 10px 18px; padding:0; }
     #ph-epi-paneel .doel { font-weight:600; }
+    #ph-epi-paneel label.rij { display:block; padding:4px 0 0; cursor:pointer; }
     #ph-epi-paneel .nb { color:#6b7280; font-size:12px; }
     #ph-epi-log { font:12px ui-monospace,monospace; background:#f8fafc; border:1px solid #e5e7eb; padding:8px;
       max-height:240px; overflow:auto; white-space:pre-wrap; }
@@ -242,16 +244,28 @@
         [el('button', { onclick: () => paneel.sluit() }, 'Sluiten')]);
       return;
     }
-    paneel.zet([
-      el('p', {}, `${groepen.length} groep(en). Per groep blijft de vetgedrukte episode (meest recente datum) over; ` +
-        'de andere worden erin samengevoegd.'),
-      el('p', { class: 'nb' }, `Groepen met "${UITSLUITEN}" worden overgeslagen. Samenvoegen is in Promedico niet terug te draaien.`),
-      ...groepen.map(g => el('div', {}, el('strong', {}, g.icpc),
+    const gekozen = new Set(groepen.map(g => g.icpc));
+    const knop = el('button', { class: 'primair', onclick: () => verwerk(paneel, groepen.filter(g => gekozen.has(g.icpc))) },
+      'Geselecteerde samenvoegen');
+    const groepBlok = g => {
+      const v = el('input', { type: 'checkbox' });
+      v.checked = true;
+      v.addEventListener('change', () => {
+        if (v.checked) gekozen.add(g.icpc); else gekozen.delete(g.icpc);
+        knop.disabled = gekozen.size === 0;
+      });
+      return el('div', {}, el('label', { class: 'rij' }, v, ' ', el('strong', {}, g.icpc)),
         el('ul', {}, g.episodes.map(e => el('li', e.id === g.doelId ? { class: 'doel' } : {},
-          `${e.omschrijving || '(geen omschrijving)'} — ${e.datum || 'geen datum'}${e.id === g.doelId ? '  ← doel' : ''}`)))))
+          `${e.omschrijving || '(geen omschrijving)'} — ${e.datum || 'geen datum'}${e.id === g.doelId ? '  ← blijft over' : ''}`))));
+    };
+    paneel.zet([
+      el('p', {}, `${groepen.length} ICPC-code(s) met meerdere episodes. Per groep blijft de vetgedrukte episode ` +
+        '(meest recente datum) over; de andere worden erin samengevoegd. Vink uit wat je niet wilt samenvoegen.'),
+      el('p', { class: 'nb' }, `Groepen met "${UITSLUITEN}" worden overgeslagen. Samenvoegen is in Promedico niet terug te draaien.`),
+      ...groepen.map(groepBlok)
     ], [
       el('button', { onclick: () => paneel.sluit() }, 'Annuleren'),
-      el('button', { class: 'primair', onclick: () => verwerk(paneel, groepen) }, 'Alles samenvoegen')
+      knop
     ]);
   }
 
