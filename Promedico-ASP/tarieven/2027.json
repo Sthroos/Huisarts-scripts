@@ -11,7 +11,7 @@
     "CZ Tarieven huisartsenzorg 2027 (tarieven-huisarts-2027.xlsx, tabblad Huisartsenzorg 2027)"
   ],
   "opmerkingen": [
-    "12850 Stoppen met roken ontbreekt voor Zilveren Kruis: ZK publiceert dit tarief later.",
+    "12850 Stoppen met roken (ZK): geen algemeen tarief gepubliceerd; vul het contracttarief in het venster in.",
     "Segment 2 (vrije tarieven via zorggroep) en S3 regio-organisatie (31070, 31175, 31452) zijn niet opgenomen: die declareert de praktijk niet zelf.",
     "CZ: prestaties met 'onder voorwaarden' mogen alleen na goedkeuring van CZ worden gedeclareerd. Verloskunde (126xx) is niet opgenomen.",
     "Verloskundige prestaties (126xx) uit de VGZ- en CZ-lijsten zijn niet opgenomen."
@@ -472,7 +472,11 @@
       "tarieven": {
         "menzis": 106.88,
         "vgz": 94.97,
-        "cz": 88.44
+        "cz": 88.44,
+        "zk": {
+          "variabel": true,
+          "hint": "Volgens je contract (overeenkomst sectie E); ZK publiceert geen algemeen tarief"
+        }
       }
     },
     {
