@@ -166,7 +166,7 @@
 
   async function naarEerstePagina() {
     const knop = zoek(SEL.pagingEerste);
-    if (!knop || knop.disabled || knop.getAttribute('aria-disabled') === 'true') return;
+    if (knopUitgeschakeld(knop)) return;
     const voor = pagingTekst();
     gwtKlik(knop);
     // Op pagina 1 verandert er niets; dat is geen fout.
@@ -175,15 +175,29 @@
     await pauze(STAP_PAUZE_MS);
   }
 
-  /** @returns {Promise<boolean>} true als er een volgende pagina geladen is */
+  function knopUitgeschakeld(knop) {
+    return !knop || knop.disabled || knop.getAttribute('aria-disabled') === 'true' ||
+      /disabled/i.test(knop.className) || !zichtbaar(knop);
+  }
+
+  /**
+   * Handtekening van de huidige pagina: de namen in volgorde. Bewust zonder pagingtekst
+   * (die bleek niet betrouwbaar). Twee echte pagina's met exact dezelfde namen stoppen het
+   * lezen te vroeg; dat is de veilige kant: dan wordt er minder samengevoegd, niet meer.
+   */
+  function paginaHandtekening() {
+    return productNamenOpPagina().join('|');
+  }
+
+  /** @returns {Promise<boolean>} true als er een andere pagina geladen is */
   async function volgendePagina() {
     const knop = zoek(SEL.pagingVolgende);
-    if (!knop || knop.disabled || knop.getAttribute('aria-disabled') === 'true') return false;
-    const voor = pagingTekst();
+    if (knopUitgeschakeld(knop)) return false;
+    const voor = paginaHandtekening();
     gwtKlik(knop);
     const start = Date.now();
     while (Date.now() - start < 3000) {
-      if (pagingTekst() !== voor) { await pauze(STAP_PAUZE_MS); return true; }
+      if (paginaHandtekening() !== voor) { await pauze(STAP_PAUZE_MS); return true; }
       await pauze(POLL_MS);
     }
     return false;
@@ -192,8 +206,14 @@
   async function leesAlleProductNamen() {
     await naarEerstePagina();
     const namen = [];
+    // Een pagina die al gelezen is, betekent dat de paging niet verder gaat (laatste
+    // pagina of een knop die niet als uitgeschakeld te herkennen is).
+    const gezien = new Set();
     for (let i = 0; i < MAX_PAGINAS; i++) {
       controleerStop();
+      const handtekening = paginaHandtekening();
+      if (gezien.has(handtekening)) break;
+      gezien.add(handtekening);
       namen.push(...productNamenOpPagina());
       if (!await volgendePagina()) break;
     }
