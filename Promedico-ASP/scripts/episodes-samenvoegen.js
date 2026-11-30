@@ -149,10 +149,11 @@
   }
 
   /**
-   * Voegt één groep samen. Controleert vooraf dat alle episodes nog in het overzicht staan.
+   * Voegt twee episodes samen (doel + één andere). Promedico voegt in de praktijk alleen
+   * twee episodes tegelijk samen; met meer vinkjes doet de knop niets.
    * @returns {Promise<'samengevoegd'|'gewijzigd'>}
    */
-  async function voegGroepSamen(groep) {
+  async function voegPaarSamen(groep) {
     controleerStop();
     const rijen = groep.episodes.map(e => rijVan(e.id));
     if (rijen.some(r => !r)) return 'gewijzigd';
@@ -212,6 +213,20 @@
     const weg = groep.episodes.filter(e => e.id !== groep.doelId).map(e => e.id);
     await wachtOp(() => opOverzicht() && weg.every(id => !rijVan(id)), `afronden ICPC ${groep.icpc}`);
     await pauze(STAP_PAUZE_MS);
+    return 'samengevoegd';
+  }
+
+  /**
+   * Voegt een groep samen in stappen van twee: steeds de doelepisode plus één andere.
+   * @returns {Promise<'samengevoegd'|'gewijzigd'>}
+   */
+  async function voegGroepSamen(groep) {
+    const doel = groep.episodes.find(e => e.id === groep.doelId);
+    for (const ander of groep.episodes.filter(e => e.id !== groep.doelId)) {
+      controleerStop();
+      const r = await voegPaarSamen({ icpc: groep.icpc, episodes: [doel, ander], doelId: doel.id });
+      if (r !== 'samengevoegd') return r;
+    }
     return 'samengevoegd';
   }
 
