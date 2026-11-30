@@ -180,7 +180,16 @@
 
     const knop = await wachtOp(() => { const k = zoek(SEL.samenvoegen); return zichtbaar(k) ? k : null; }, 'knop Samenvoegen');
     klik(knop);
-    klik(await wachtOp(jaKnop, 'bevestigingsvraag'));
+    let ja;
+    try {
+      ja = await wachtOp(jaKnop, 'bevestigingsvraag');
+    } catch (e) {
+      // Voor diagnose: welke knoppen zijn er op dit moment zichtbaar (alleen knopteksten).
+      const zichtbareKnoppen = zoekAlle('button, input[type="button"], input[type="submit"]')
+        .filter(zichtbaar).map(b => (b.textContent || b.value || '').trim() || b.id).filter(Boolean);
+      throw new Error(`${e.message}. Zichtbare knoppen: ${zichtbareKnoppen.join(', ') || 'geen'}`);
+    }
+    klik(ja);
 
     // Klaar als we terug zijn in het overzicht en de samengevoegde episodes weg zijn.
     const weg = groep.episodes.filter(e => e.id !== groep.doelId).map(e => e.id);
