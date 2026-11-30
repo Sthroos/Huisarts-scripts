@@ -613,11 +613,11 @@ Voegt een uitgebreid menu toe waarmee je direct vanuit Promedico naar een specif
 
 **Hoe het werkt:**
 1. Het script zet het filter op *Alles* en leest alle pagina's van het medicatieoverzicht.
-2. Regels waarvan de productnaam met hetzelfde woord begint (bijv. *metformine 500* en *metformine 850*), vormen een groep met mogelijk dubbele medicatie.
-3. Je krijgt een overzicht van alle groepen en bevestigt één keer met **Alles samenvoegen**.
-4. Per groep opent het script een regel, klikt op *Samenvoegen* en voegt **alle kandidaten** samen die Promedico daar zelf toont. Toont Promedico geen kandidaten, dan probeert het script de volgende regel van de groep.
+2. Regels met **exact dezelfde productnaam** (zelfde middel, sterkte en vorm) vormen een groep.
+3. Je krijgt een overzicht met per middel een vinkje en het aantal regels. Vink uit wat je niet wilt samenvoegen en klik op **Geselecteerde samenvoegen**.
+4. Per aangevinkt middel opent het script een regel, klikt op *Samenvoegen* en voegt **alle kandidaten** samen die Promedico daar toont.
 
-> **Let op:** welke regels samengaan, bepaalt Promedico in het samenvoegscherm. Samenvoegen is niet terug te draaien. Werkt alleen op de patiënt die open staat. Er wordt niets opgeslagen buiten Promedico.
+> **Let op:** welke regels samengaan, bepaalt Promedico in het samenvoegscherm; in de test waren dat alleen regels van hetzelfde product (10 mg en 50 mg, of tablet en zetpil, bleven apart). Samenvoegen is niet terug te draaien. Werkt alleen op de patiënt die open staat. Er wordt niets opgeslagen buiten Promedico.
 
 ---
 

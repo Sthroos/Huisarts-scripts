@@ -3,9 +3,9 @@
 //
 // Werkwijze:
 //   1. Alle pagina's van het medicatieoverzicht (filter "Alles") lezen.
-//   2. Mogelijke dubbelen groeperen op het eerste woord van de productnaam.
-//   3. Overzicht tonen; na één bevestiging per groep Promedico's eigen
-//      samenvoegscherm openen en alle kandidaten die Promedico daar toont samenvoegen.
+//   2. Regels met dezelfde productnaam groeperen.
+//   3. Overzicht tonen met per middel een vinkje; voor de aangevinkte middelen
+//      Promedico's eigen samenvoegscherm openen en alle kandidaten samenvoegen.
 // Welke regels werkelijk samengaan, bepaalt Promedico in dat samenvoegscherm.
 //
 // Patiëntgegevens blijven in module-variabelen (zie Architecture.md §4).
@@ -44,21 +44,22 @@
   // ═══ Pure functies ═══════════════════════════════════════════════════════
 
   /**
-   * Groepeert productnamen op het eerste woord; alleen groepen met ≥2 regels.
-   * @param {string[]} namen
-   * @returns {Array<{sleutel:string, namen:string[]}>}
+   * Groepeert regels met exact dezelfde productnaam (spaties en hoofdletters genegeerd);
+   * alleen groepen met ≥2 regels. Promedico biedt in het samenvoegscherm alleen hetzelfde
+   * product (sterkte en vorm) aan, dus ruimer groeperen levert alleen loze groepen op.
+   * @param {string[]} namen productnamen zoals ze op het scherm staan
+   * @returns {Array<{sleutel:string, naam:string, aantal:number}>}
    */
   function groepeer(namen) {
     const groepen = new Map();
     for (const naam of namen) {
-      const sleutel = naam.split(/\s+/)[0].toLowerCase();
+      const sleutel = naam.replace(/\s+/g, ' ').trim().toUpperCase();
       if (!sleutel) continue;
-      if (!groepen.has(sleutel)) groepen.set(sleutel, []);
-      groepen.get(sleutel).push(naam);
+      const g = groepen.get(sleutel) || { sleutel, naam, aantal: 0 };
+      g.aantal++;
+      groepen.set(sleutel, g);
     }
-    return [...groepen.entries()]
-      .filter(([, n]) => n.length >= 2)
-      .map(([sleutel, n]) => ({ sleutel, namen: n }));
+    return [...groepen.values()].filter(g => g.aantal >= 2);
   }
 
   // ═══ DOM-hulpfuncties ════════════════════════════════════════════════════
@@ -287,7 +288,7 @@
     #ph-med-paneel footer { padding:12px 20px; border-top:1px solid #e5e7eb; display:flex; gap:8px; justify-content:flex-end; }
     #ph-med-paneel button { padding:7px 14px; border-radius:5px; border:1px solid #cbd5e1; background:#f8fafc; cursor:pointer; font:inherit; }
     #ph-med-paneel button.primair { background:#1D58CB; color:#fff; border-color:#1D58CB; }
-    #ph-med-paneel ul { margin:4px 0 10px 18px; padding:0; }
+    #ph-med-paneel label.rij { display:block; padding:4px 0; cursor:pointer; }
     #ph-med-paneel .nb { color:#6b7280; font-size:12px; }
     #ph-med-log { font:12px ui-monospace,monospace; background:#f8fafc; border:1px solid #e5e7eb; padding:8px;
       max-height:240px; overflow:auto; white-space:pre-wrap; }
@@ -339,18 +340,29 @@
 
   function toonOverzicht(paneel, groepen) {
     if (!groepen.length) {
-      paneel.zet([el('p', {}, 'Geen mogelijke dubbele medicatie gevonden.')],
+      paneel.zet([el('p', {}, 'Geen dubbele medicatie gevonden.')],
         [el('button', { onclick: () => paneel.sluit() }, 'Sluiten')]);
       return;
     }
+    const gekozen = new Set(groepen.map(g => g.sleutel));
+    const knop = el('button', { class: 'primair', onclick: () => verwerk(paneel, groepen.filter(g => gekozen.has(g.sleutel))) },
+      'Geselecteerde samenvoegen');
+    const rij = g => {
+      const v = el('input', { type: 'checkbox' });
+      v.checked = true;
+      v.addEventListener('change', () => {
+        if (v.checked) gekozen.add(g.sleutel); else gekozen.delete(g.sleutel);
+        knop.disabled = gekozen.size === 0;
+      });
+      return el('label', { class: 'rij' }, v, ` ${g.naam.replace(/\s+/g, ' ')} `, el('span', { class: 'nb' }, `(${g.aantal}×)`));
+    };
     paneel.zet([
-      el('p', {}, `${groepen.length} groep(en) met mogelijk dubbele medicatie. Per groep opent het script ` +
-        'Promedico\'s samenvoegscherm en voegt alle kandidaten samen die Promedico daar toont.'),
-      el('p', { class: 'nb' }, 'Samenvoegen is in Promedico niet terug te draaien.'),
-      ...groepen.map(g => el('div', {}, el('strong', {}, g.sleutel), el('ul', {}, g.namen.map(n => el('li', {}, n)))))
+      el('p', {}, `${groepen.length} middel(en) staan meerdere keren in de medicatielijst. Vink uit wat je niet wilt samenvoegen.`),
+      el('p', { class: 'nb' }, 'Promedico voegt alleen regels van hetzelfde product samen. Samenvoegen is niet terug te draaien.'),
+      ...groepen.map(rij)
     ], [
       el('button', { onclick: () => paneel.sluit() }, 'Annuleren'),
-      el('button', { class: 'primair', onclick: () => verwerk(paneel, groepen) }, 'Alles samenvoegen')
+      knop
     ]);
   }
 
@@ -363,15 +375,9 @@
     try {
       for (const groep of groepen) {
         controleerStop();
-        let gelukt = false;
-        // Promedico toont in het samenvoegscherm de kandidaten vanuit de geopende
-        // regel; probeer de regels van de groep tot er één samenvoegt.
-        for (const naam of new Set(groep.namen)) {
-          const r = await voegSamen(naam);
-          log(`${naam}: ${r}`);
-          if (r === 'samengevoegd') { gelukt = true; break; }
-        }
-        if (gelukt) samengevoegd++; else overgeslagen++;
+        const r = await voegSamen(groep.naam);
+        log(`${groep.naam.replace(/\s+/g, ' ')}: ${r}`);
+        if (r === 'samengevoegd') samengevoegd++; else overgeslagen++;
       }
       log(`Klaar. Samengevoegd: ${samengevoegd} groep(en), geen kandidaten: ${overgeslagen}.`);
     } catch (e) {
