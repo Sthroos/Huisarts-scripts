@@ -18,10 +18,15 @@
   function dbg(...args)    { if (DEBUG) console.log('[Tarieven]', ...args); }
   function dbgErr(...args) { if (DEBUG) console.error('[Tarieven]', ...args); }
 
-  // document.currentScript is alleen tijdens synchrone uitvoering beschikbaar.
-  const SCRIPT_URL = document.currentScript && document.currentScript.src;
-  if (!SCRIPT_URL) return;
-  const TARIEVEN_BASE = new URL('../tarieven/', SCRIPT_URL);
+  // Eigen script-URL bepalen om tarieven/<jaar>.json te vinden. Niet via
+  // document.currentScript: Firefox geeft daar null voor scripts die een
+  // extensie invoegt. De script-tag staat tijdens uitvoering nog in de DOM.
+  const eigenTag = document.querySelector('script[src$="/scripts/tarieven-bijwerken.js"]');
+  if (!eigenTag) {
+    console.error('[Tarieven] Eigen script-tag niet gevonden; module niet gestart');
+    return;
+  }
+  const TARIEVEN_BASE = new URL('../tarieven/', eigenTag.src);
 
   const FRAME_ID = 'panelBackCompatibility-frame';
   const NAV_TIMEOUT_MS = 15000;
