@@ -1,0 +1,1209 @@
+{
+  "jaar": 2027,
+  "geldigVan": "01-01-2027",
+  "geldigTot": "01-01-2028",
+  "bronnen": [
+    "NZa TB/REG-27616-01 Prestatie- en tariefbeschikking huisartsenzorg en multidisciplinaire zorg (vastgesteld 30-06-2026)",
+    "NZa WB/REG-2027-04 wijziging TB/REG-27616-01 (28-10-2026): Cyriax € 42,26",
+    "Zilveren Kruis Tarievenlijst 2027 v1.0 (augustus 2026), gecontracteerde tarieven",
+    "Menzis Bijlage 1 Tarieven en voorwaarden verrichtingen en verbruiksmaterialen Huisartsenzorg 2027 (versie 7 september 2026)",
+    "VGZ Tarieven Zorgovereenkomst Huisartsgeneeskundige Zorg 2027 (D0468 202610-1)",
+    "CZ Tarieven huisartsenzorg 2027 (tarieven-huisarts-2027.xlsx, tabblad Huisartsenzorg 2027)"
+  ],
+  "opmerkingen": [
+    "12850 Stoppen met roken (ZK): geen algemeen tarief gepubliceerd; vul het contracttarief in het venster in.",
+    "Segment 2 (vrije tarieven via zorggroep) en S3 regio-organisatie (31070, 31175, 31452) zijn niet opgenomen: die declareert de praktijk niet zelf.",
+    "CZ: prestaties met 'onder voorwaarden' mogen alleen na goedkeuring van CZ worden gedeclareerd.",
+    "Verloskundige prestaties (126xx) uit de VGZ- en CZ-lijsten zijn niet opgenomen."
+  ],
+  "verzekeraars": {
+    "zk": "Zilveren Kruis",
+    "menzis": "Menzis",
+    "vgz": "VGZ",
+    "cz": "CZ"
+  },
+  "prestaties": [
+    {
+      "vektis": "11115",
+      "omschrijving": "Inschrijving verzekerden tot 65 jaar",
+      "tarieven": {
+        "zk": 22.67,
+        "menzis": 22.67,
+        "vgz": 22.67,
+        "cz": 22.67
+      }
+    },
+    {
+      "vektis": "11116",
+      "omschrijving": "Inschrijving verzekerden vanaf 65 jaar tot 75 jaar",
+      "tarieven": {
+        "zk": 26.68,
+        "menzis": 26.68,
+        "vgz": 26.68,
+        "cz": 26.68
+      }
+    },
+    {
+      "vektis": "11117",
+      "omschrijving": "Inschrijving verzekerden vanaf 75 jaar tot 85 jaar",
+      "tarieven": {
+        "zk": 40.17,
+        "menzis": 40.17,
+        "vgz": 40.17,
+        "cz": 40.17
+      }
+    },
+    {
+      "vektis": "11118",
+      "omschrijving": "Inschrijving verzekerden vanaf 85 jaar",
+      "tarieven": {
+        "zk": 63.16,
+        "menzis": 63.16,
+        "vgz": 63.16,
+        "cz": 63.16
+      }
+    },
+    {
+      "vektis": "11119",
+      "omschrijving": "Opslag inschrijving verzekerden woonachtig in een opslagwijk",
+      "tarieven": {
+        "zk": 7.17,
+        "menzis": 7.17,
+        "vgz": 7.17,
+        "cz": 7.17
+      }
+    },
+    {
+      "vektis": "11201",
+      "omschrijving": "Module POH-GGZ per kwartaal per ingeschreven verzekerde",
+      "tarieven": {
+        "zk": {
+          "variabel": true,
+          "hint": "Kostprijs, maximaal € 5,57",
+          "max": 5.57
+        },
+        "menzis": {
+          "variabel": true,
+          "hint": "Kostprijs, maximaal € 5,57 (zie bijlage POH-GGZ)",
+          "max": 5.57
+        },
+        "vgz": {
+          "variabel": true,
+          "hint": "Kostprijs, maximaal € 5,57",
+          "max": 5.57
+        },
+        "cz": {
+          "variabel": true,
+          "hint": "Kostprijs, maximaal € 5,57",
+          "max": 5.57
+        }
+      }
+    },
+    {
+      "vektis": "12001",
+      "omschrijving": "Consult regulier 20 minuten en langer",
+      "tarieven": {
+        "zk": 27.69,
+        "menzis": 27.69,
+        "vgz": 27.69,
+        "cz": 27.69
+      }
+    },
+    {
+      "vektis": "12002",
+      "omschrijving": "Visite regulier korter dan 20 minuten",
+      "tarieven": {
+        "zk": 20.77,
+        "menzis": 20.77,
+        "vgz": 20.77,
+        "cz": 20.77
+      }
+    },
+    {
+      "vektis": "12003",
+      "omschrijving": "Visite regulier 20 minuten en langer",
+      "tarieven": {
+        "zk": 34.62,
+        "menzis": 34.62,
+        "vgz": 34.62,
+        "cz": 34.62
+      }
+    },
+    {
+      "vektis": "12006",
+      "omschrijving": "Vaccinatie regulier",
+      "tarieven": {
+        "zk": 6.92,
+        "menzis": 6.92,
+        "vgz": 6.92,
+        "cz": 6.92
+      }
+    },
+    {
+      "vektis": "12008",
+      "omschrijving": "Laboratoriumkosten",
+      "tarieven": {
+        "zk": {
+          "variabel": true,
+          "hint": "Kostprijs"
+        },
+        "cz": {
+          "variabel": true,
+          "hint": "Kostprijs"
+        }
+      }
+    },
+    {
+      "vektis": "12009",
+      "omschrijving": "Kosten entstoffen",
+      "tarieven": {
+        "zk": {
+          "variabel": true,
+          "hint": "Kostprijs"
+        },
+        "cz": {
+          "variabel": true,
+          "hint": "Kostprijs"
+        }
+      }
+    },
+    {
+      "vektis": "12010",
+      "omschrijving": "Consult regulier korter dan 5 minuten",
+      "tarieven": {
+        "zk": 6.92,
+        "menzis": 6.92,
+        "vgz": 6.92,
+        "cz": 6.92
+      }
+    },
+    {
+      "vektis": "12011",
+      "omschrijving": "Consult regulier vanaf 5 minuten tot 20 minuten",
+      "tarieven": {
+        "zk": 13.85,
+        "menzis": 13.85,
+        "vgz": 13.85,
+        "cz": 13.85
+      }
+    },
+    {
+      "vektis": "12111",
+      "omschrijving": "Consult POH-GGZ 20 minuten en langer",
+      "tarieven": {
+        "zk": 27.69,
+        "menzis": 27.69,
+        "vgz": 27.69,
+        "cz": 27.69
+      }
+    },
+    {
+      "vektis": "12112",
+      "omschrijving": "Visite POH-GGZ korter dan 20 minuten",
+      "tarieven": {
+        "zk": 20.77,
+        "menzis": 20.77,
+        "vgz": 20.77,
+        "cz": 20.77
+      }
+    },
+    {
+      "vektis": "12113",
+      "omschrijving": "Visite POH-GGZ 20 minuten en langer",
+      "tarieven": {
+        "zk": 34.62,
+        "menzis": 34.62,
+        "vgz": 34.62,
+        "cz": 34.62
+      }
+    },
+    {
+      "vektis": "12116",
+      "omschrijving": "Groepsconsult POH-GGZ",
+      "tarieven": {
+        "zk": 13.85,
+        "menzis": 13.85,
+        "vgz": 13.85,
+        "cz": 13.85
+      }
+    },
+    {
+      "vektis": "12117",
+      "omschrijving": "Consult POH-GGZ korter dan 5 minuten",
+      "tarieven": {
+        "zk": 6.92,
+        "menzis": 6.92,
+        "vgz": 6.92,
+        "cz": 6.92
+      }
+    },
+    {
+      "vektis": "12118",
+      "omschrijving": "Consult POH-GGZ vanaf 5 minuten tot 20 minuten",
+      "tarieven": {
+        "zk": 13.85,
+        "menzis": 13.85,
+        "vgz": 13.85,
+        "cz": 13.85
+      }
+    },
+    {
+      "vektis": "12150",
+      "omschrijving": "Huisartsenzorg eerstelijns verblijf, dag korter dan 20 min",
+      "tarieven": {
+        "zk": 60.49,
+        "menzis": 60.49,
+        "vgz": 60.49,
+        "cz": 60.49
+      }
+    },
+    {
+      "vektis": "12151",
+      "omschrijving": "Huisartsenzorg eerstelijns verblijf, dag 20 min en langer",
+      "tarieven": {
+        "zk": 104.83,
+        "menzis": 104.83,
+        "vgz": 104.83,
+        "cz": 104.83
+      }
+    },
+    {
+      "vektis": "12152",
+      "omschrijving": "Huisartsenzorg eerstelijns verblijf, ANW korter dan 20 min",
+      "tarieven": {
+        "zk": 104.0,
+        "menzis": 104.0,
+        "vgz": 104.0,
+        "cz": 104.0
+      }
+    },
+    {
+      "vektis": "12153",
+      "omschrijving": "Huisartsenzorg eerstelijns verblijf, ANW 20 min en langer",
+      "tarieven": {
+        "zk": 161.18,
+        "menzis": 161.18,
+        "vgz": 161.18,
+        "cz": 161.18
+      }
+    },
+    {
+      "vektis": "12201",
+      "omschrijving": "Consult ANW 20 minuten en langer",
+      "tarieven": {
+        "zk": 139.99,
+        "menzis": 139.99,
+        "vgz": 139.99,
+        "cz": 139.99
+      }
+    },
+    {
+      "vektis": "12202",
+      "omschrijving": "Visite ANW korter dan 20 minuten",
+      "tarieven": {
+        "zk": 105.0,
+        "menzis": 105.0,
+        "vgz": 105.0,
+        "cz": 105.0
+      }
+    },
+    {
+      "vektis": "12203",
+      "omschrijving": "Visite ANW 20 minuten en langer",
+      "tarieven": {
+        "zk": 174.99,
+        "menzis": 174.99,
+        "vgz": 174.99,
+        "cz": 174.99
+      }
+    },
+    {
+      "vektis": "12206",
+      "omschrijving": "Vaccinatie ANW",
+      "tarieven": {
+        "zk": 35.0,
+        "menzis": 35.0,
+        "vgz": 35.0,
+        "cz": 35.0
+      }
+    },
+    {
+      "vektis": "12207",
+      "omschrijving": "Consult ANW korter dan 5 minuten",
+      "tarieven": {
+        "zk": 35.0,
+        "menzis": 35.0,
+        "vgz": 35.0,
+        "cz": 35.0
+      }
+    },
+    {
+      "vektis": "12208",
+      "omschrijving": "Consult ANW vanaf 5 minuten tot 20 minuten",
+      "tarieven": {
+        "zk": 70.0,
+        "menzis": 70.0,
+        "vgz": 70.0,
+        "cz": 70.0
+      }
+    },
+    {
+      "vektis": "12401",
+      "omschrijving": "Consult passant 20 minuten en langer",
+      "tarieven": {
+        "zk": 71.01,
+        "menzis": 71.01,
+        "vgz": 71.01,
+        "cz": 71.01
+      }
+    },
+    {
+      "vektis": "12402",
+      "omschrijving": "Visite passant korter dan 20 minuten",
+      "tarieven": {
+        "zk": 53.25,
+        "menzis": 53.25,
+        "vgz": 53.25,
+        "cz": 53.25
+      }
+    },
+    {
+      "vektis": "12403",
+      "omschrijving": "Visite passant 20 minuten en langer",
+      "tarieven": {
+        "zk": 88.76,
+        "menzis": 88.76,
+        "vgz": 88.76,
+        "cz": 88.76
+      }
+    },
+    {
+      "vektis": "12406",
+      "omschrijving": "Vaccinatie passant",
+      "tarieven": {
+        "zk": 17.75,
+        "menzis": 17.75,
+        "vgz": 17.75,
+        "cz": 17.75
+      }
+    },
+    {
+      "vektis": "12410",
+      "omschrijving": "Consult passant korter dan 5 minuten",
+      "tarieven": {
+        "zk": 17.75,
+        "menzis": 17.75,
+        "vgz": 17.75,
+        "cz": 17.75
+      }
+    },
+    {
+      "vektis": "12411",
+      "omschrijving": "Consult passant vanaf 5 minuten tot 20 minuten",
+      "tarieven": {
+        "zk": 35.5,
+        "menzis": 35.5,
+        "vgz": 35.5,
+        "cz": 35.5
+      }
+    },
+    {
+      "vektis": "12700",
+      "omschrijving": "Kosten ECG maken",
+      "tarieven": {
+        "zk": 9.59,
+        "menzis": 9.59,
+        "vgz": 9.59,
+        "cz": 9.59
+      }
+    },
+    {
+      "vektis": "12701",
+      "omschrijving": "Uitstrijkje",
+      "tarieven": {
+        "vgz": 19.15
+      }
+    },
+    {
+      "vektis": "12805",
+      "omschrijving": "Kilometervergoeding per retourkilometer",
+      "tarieven": {
+        "vgz": 0.23
+      }
+    },
+    {
+      "vektis": "12815",
+      "omschrijving": "SCEN",
+      "tarieven": {
+        "zk": 724.61,
+        "menzis": 724.61,
+        "vgz": 724.61,
+        "cz": 724.61
+      }
+    },
+    {
+      "vektis": "12818",
+      "omschrijving": "Keuring en onderzoek per 5 minuten",
+      "tarieven": {
+        "vgz": 17.75
+      }
+    },
+    {
+      "vektis": "12821",
+      "omschrijving": "SCEN op de Waddeneilanden",
+      "tarieven": {
+        "zk": 1449.21,
+        "vgz": 1449.21
+      }
+    },
+    {
+      "vektis": "12822",
+      "omschrijving": "Zorginhoudelijk advies voorafgaand aan eventuele SCEN-procedure",
+      "tarieven": {
+        "zk": 53.25,
+        "menzis": 53.25,
+        "vgz": 52.38,
+        "cz": 53.25
+      }
+    },
+    {
+      "vektis": "12850",
+      "omschrijving": "Stoppen met roken gedragsmatige ondersteuning",
+      "tarieven": {
+        "menzis": 106.88,
+        "vgz": 94.97,
+        "cz": 88.44,
+        "zk": {
+          "variabel": true,
+          "hint": "Volgens je contract (overeenkomst sectie E); ZK publiceert geen algemeen tarief"
+        }
+      }
+    },
+    {
+      "vektis": "12851",
+      "omschrijving": "Stoppen met roken gedragsmatig en nicotinevervanging",
+      "tarieven": {
+        "vgz": 94.97
+      }
+    },
+    {
+      "vektis": "12852",
+      "omschrijving": "Stoppen met roken gedragsmatig en UR-middelen",
+      "tarieven": {
+        "vgz": 94.97
+      }
+    },
+    {
+      "vektis": "12853",
+      "omschrijving": "Stoppen met roken gedragsmatig, nicotinevervanging en UR-middelen",
+      "tarieven": {
+        "vgz": 94.97
+      }
+    },
+    {
+      "vektis": "12900",
+      "omschrijving": "Materiaalkosten atraumatisch hechtmateriaal, waaronder lijmen",
+      "tarieven": {
+        "zk": 21.0,
+        "menzis": 13.27,
+        "vgz": 18.86,
+        "cz": 15.33
+      }
+    },
+    {
+      "vektis": "12901",
+      "omschrijving": "Materiaalkosten tapemateriaal ten behoeve van enkeldistorties",
+      "tarieven": {
+        "zk": 16.41,
+        "menzis": 16.97,
+        "vgz": 18.86,
+        "cz": 19.16
+      }
+    },
+    {
+      "vektis": "12902",
+      "omschrijving": "Materiaalkosten zwangerschapsreactie",
+      "tarieven": {
+        "zk": 4.39,
+        "menzis": 4.34,
+        "vgz": 4.53,
+        "cz": 4.61
+      }
+    },
+    {
+      "vektis": "12903",
+      "omschrijving": "Materiaalkosten dipslides (urineweginfecties)",
+      "tarieven": {
+        "zk": 2.79,
+        "menzis": 2.89,
+        "vgz": 3.01,
+        "cz": 3.07
+      }
+    },
+    {
+      "vektis": "12904",
+      "omschrijving": "Materiaalkosten teststrips bloedsuikerbepaling diabetespatiënten",
+      "tarieven": {
+        "zk": 0.7,
+        "menzis": 0.77,
+        "vgz": 3.01,
+        "cz": 1.62
+      }
+    },
+    {
+      "vektis": "12905",
+      "omschrijving": "Materiaalkosten vloeibaar stikstof of histofreezer",
+      "tarieven": {
+        "zk": 5.43,
+        "menzis": 5.38,
+        "vgz": 5.68,
+        "cz": 5.75
+      }
+    },
+    {
+      "vektis": "12906",
+      "omschrijving": "Materiaalkosten blaaskatheter",
+      "tarieven": {
+        "zk": 51.08,
+        "menzis": 33.52,
+        "vgz": {
+          "variabel": true,
+          "hint": "Kostprijs"
+        },
+        "cz": {
+          "variabel": true,
+          "hint": "Kostprijs"
+        }
+      }
+    },
+    {
+      "vektis": "12907",
+      "omschrijving": "Materiaalkosten CRP-sneltest cassette(s)",
+      "tarieven": {
+        "zk": 6.89,
+        "menzis": 5.81,
+        "vgz": 6.59,
+        "cz": 6.89
+      }
+    },
+    {
+      "vektis": "13000",
+      "omschrijving": "Audiometrie",
+      "tarieven": {
+        "zk": 41.69,
+        "menzis": 42.39,
+        "vgz": 41.03,
+        "cz": 43.45
+      }
+    },
+    {
+      "vektis": "13001",
+      "omschrijving": "Diagnostiek met behulp van Doppler",
+      "tarieven": {
+        "zk": 82.17,
+        "menzis": 81.77,
+        "vgz": 82.06,
+        "cz": 82.67
+      }
+    },
+    {
+      "vektis": "13003",
+      "omschrijving": "Tympanometrie",
+      "tarieven": {
+        "zk": 42.35,
+        "menzis": 42.38,
+        "vgz": 43.01,
+        "cz": 43.45
+      }
+    },
+    {
+      "vektis": "13004",
+      "omschrijving": "Longfunctiemeting (spirometrie)",
+      "tarieven": {
+        "zk": 65.99,
+        "menzis": 65.75,
+        "vgz": 67.04,
+        "cz": 67.46
+      }
+    },
+    {
+      "vektis": "13005",
+      "omschrijving": "ECG-diagnostiek",
+      "tarieven": {
+        "zk": 65.38,
+        "menzis": 62.85,
+        "vgz": 64.85,
+        "cz": 63.5
+      }
+    },
+    {
+      "vektis": "13006",
+      "omschrijving": "Spleetlamponderzoek",
+      "tarieven": {
+        "zk": 82.17,
+        "menzis": 84.79,
+        "vgz": 81.49,
+        "cz": 86.89
+      }
+    },
+    {
+      "vektis": "13007",
+      "omschrijving": "Tele-echo, tele-röntgen, tele-hartmonitoring op de Waddeneilanden",
+      "tarieven": {
+        "zk": 169.3,
+        "vgz": 172.05
+      }
+    },
+    {
+      "vektis": "13008",
+      "omschrijving": "Bloeddrukmeting gedurende 24 uur, hypertensiemeting",
+      "tarieven": {
+        "zk": 43.57,
+        "menzis": 41.77,
+        "vgz": 57.63,
+        "cz": 44.96
+      }
+    },
+    {
+      "vektis": "13010",
+      "omschrijving": "Cognitieve functietest (MMSE)",
+      "tarieven": {
+        "zk": 82.17,
+        "menzis": 84.79,
+        "vgz": 82.06,
+        "cz": 86.89
+      }
+    },
+    {
+      "vektis": "13011",
+      "omschrijving": "Hartritmestoornissen",
+      "tarieven": {
+        "zk": 41.06,
+        "menzis": 35.97,
+        "vgz": 41.03
+      }
+    },
+    {
+      "vektis": "13012",
+      "omschrijving": "Chirurgie",
+      "tarieven": {
+        "zk": 125.13,
+        "menzis": 125.13,
+        "vgz": 125.13,
+        "cz": 125.13
+      }
+    },
+    {
+      "vektis": "13013",
+      "omschrijving": "Chirurgie in geval van cosmetiek",
+      "tarieven": {
+        "menzis": 109.68
+      }
+    },
+    {
+      "vektis": "13015",
+      "omschrijving": "Ambulante compressietherapie bij ulcus cruris",
+      "tarieven": {
+        "zk": 84.11,
+        "menzis": 84.11,
+        "vgz": 84.11,
+        "cz": 84.11
+      }
+    },
+    {
+      "vektis": "13021",
+      "omschrijving": "Varices sclerosering in geval van cosmetiek",
+      "tarieven": {
+        "menzis": 109.68
+      }
+    },
+    {
+      "vektis": "13023",
+      "omschrijving": "Therapeutische injectie (Cyriax)",
+      "tarieven": {
+        "zk": 42.26,
+        "menzis": 42.26,
+        "vgz": 42.26,
+        "cz": 42.26
+      },
+      "opmerking": "NZa-correctie WB/REG-2027-04: € 42,26 (CZ heeft dit al); de lijsten van ZK v1.0, Menzis (7-9-2026) en VGZ noemen nog € 40,83"
+    },
+    {
+      "vektis": "13024",
+      "omschrijving": "Oogboring",
+      "tarieven": {
+        "zk": 79.97,
+        "menzis": 79.97,
+        "vgz": 79.97,
+        "cz": 79.97
+      }
+    },
+    {
+      "vektis": "13027",
+      "omschrijving": "MRSA-screening",
+      "tarieven": {
+        "zk": 68.26,
+        "menzis": 42.38,
+        "vgz": 123.09,
+        "cz": 58.56
+      }
+    },
+    {
+      "vektis": "13029",
+      "omschrijving": "Diabetesbegeleiding per jaar",
+      "tarieven": {
+        "vgz": 41.03
+      }
+    },
+    {
+      "vektis": "13030",
+      "omschrijving": "Diabetes – instellen op insuline",
+      "tarieven": {
+        "vgz": 61.56,
+        "cz": 61.21
+      }
+    },
+    {
+      "vektis": "13031",
+      "omschrijving": "COPD-gestructureerde zorg per jaar",
+      "tarieven": {
+        "vgz": 41.03
+      }
+    },
+    {
+      "vektis": "13032",
+      "omschrijving": "Palliatieve consultatie, visite",
+      "tarieven": {
+        "zk": 164.33,
+        "menzis": 169.56
+      }
+    },
+    {
+      "vektis": "13033",
+      "omschrijving": "Palliatieve consultatie, telefonisch",
+      "tarieven": {
+        "zk": 40.68,
+        "menzis": 42.38
+      }
+    },
+    {
+      "vektis": "13034",
+      "omschrijving": "Intensieve zorg, dag",
+      "tarieven": {
+        "zk": 106.9,
+        "menzis": 106.9,
+        "vgz": 106.9,
+        "cz": 106.9
+      }
+    },
+    {
+      "vektis": "13036",
+      "omschrijving": "Intensieve zorg, ANW",
+      "tarieven": {
+        "zk": 184.38,
+        "menzis": 184.38,
+        "vgz": 184.38,
+        "cz": 184.38
+      }
+    },
+    {
+      "vektis": "13038",
+      "omschrijving": "Euthanasie",
+      "tarieven": {
+        "zk": 328.69,
+        "menzis": 393.66,
+        "vgz": 330.63,
+        "cz": 338.93
+      }
+    },
+    {
+      "vektis": "13039",
+      "omschrijving": "Reizigersadvisering",
+      "tarieven": {
+        "zk": 75.23,
+        "menzis": 73.15,
+        "cz": 41.03
+      }
+    },
+    {
+      "vektis": "13040",
+      "omschrijving": "Sterilisatie man",
+      "tarieven": {
+        "zk": 505.46,
+        "menzis": 438.6,
+        "vgz": 472.32,
+        "cz": 485.91
+      }
+    },
+    {
+      "vektis": "13041",
+      "omschrijving": "Besnijdenis",
+      "tarieven": {
+        "menzis": 292.45,
+        "vgz": 472.32
+      }
+    },
+    {
+      "vektis": "13042",
+      "omschrijving": "IUD of etonogestrel implantatiestaafje aanbrengen en/of verwijderen",
+      "tarieven": {
+        "zk": 88.25,
+        "menzis": 88.25,
+        "vgz": 88.25,
+        "cz": 88.25
+      }
+    },
+    {
+      "vektis": "13043",
+      "omschrijving": "Gestructureerde huisartsenzorg in verzorgingshuis",
+      "tarieven": {
+        "zk": 75.39,
+        "menzis": {
+          "variabel": true,
+          "hint": "Vrij tarief, op aanvraag"
+        }
+      }
+    },
+    {
+      "vektis": "13044",
+      "omschrijving": "Gestructureerde huisartsenzorg in de maatschappelijke opvang",
+      "tarieven": {
+        "zk": 75.39,
+        "menzis": {
+          "variabel": true,
+          "hint": "Vrij tarief, op aanvraag"
+        }
+      }
+    },
+    {
+      "vektis": "13045",
+      "omschrijving": "Module abdominale echografie",
+      "tarieven": {
+        "zk": 84.67,
+        "menzis": 83.43,
+        "vgz": 77.85,
+        "cz": 85.98
+      }
+    },
+    {
+      "vektis": "13049",
+      "omschrijving": "Polyfarmacie",
+      "tarieven": {
+        "zk": 58.33,
+        "menzis": 43.94,
+        "vgz": 32.5
+      }
+    },
+    {
+      "vektis": "13050",
+      "omschrijving": "Meer tijd voor de patiënt",
+      "tarieven": {
+        "zk": 3.51,
+        "menzis": 3.51,
+        "vgz": 3.51,
+        "cz": 3.51
+      }
+    },
+    {
+      "vektis": "13051",
+      "omschrijving": "Meedenkadvies medisch specialistische zorg",
+      "tarieven": {
+        "zk": 22.16,
+        "menzis": 22.16,
+        "vgz": 22.16,
+        "cz": 22.16
+      }
+    },
+    {
+      "vektis": "13053",
+      "omschrijving": "Eerste behandelwensgesprek",
+      "tarieven": {
+        "zk": 74.77,
+        "menzis": 74.77,
+        "vgz": 74.77,
+        "cz": 74.77
+      },
+      "vervangt": [
+        "31244"
+      ]
+    },
+    {
+      "vektis": "13054",
+      "omschrijving": "Tweede behandelwensgesprek",
+      "tarieven": {
+        "zk": 54.0,
+        "menzis": 54.0,
+        "vgz": 54.0,
+        "cz": 54.0
+      },
+      "vervangt": [
+        "31242"
+      ]
+    },
+    {
+      "vektis": "13055",
+      "omschrijving": "Inbouwkosten voor nieuwe adequate huursituatie",
+      "tarieven": {
+        "zk": {
+          "variabel": true,
+          "hint": "Op aanvraag, maximaal € 0,94",
+          "max": 0.94
+        },
+        "menzis": {
+          "variabel": true,
+          "hint": "Op aanvraag, maximaal € 0,94",
+          "max": 0.94
+        },
+        "cz": 0.94
+      }
+    },
+    {
+      "vektis": "30003",
+      "omschrijving": "Diagnostisch Toets Overleg",
+      "tarieven": {
+        "cz": 0.17
+      }
+    },
+    {
+      "vektis": "30111",
+      "omschrijving": "Farmacotherapeutisch Overleg (FTO) niveau 3",
+      "tarieven": {
+        "cz": {
+          "variabel": true,
+          "hint": "Farmacotherapeutisch Overleg (FTO) niveau 3: € 1,72 · Farmacotherapeutisch Overleg (FTO) niveau 4: € 2,07 (na goedkeuring CZ)",
+          "max": 2.07
+        }
+      }
+    },
+    {
+      "vektis": "30121",
+      "omschrijving": "Resultaatbeloning digitale triage",
+      "tarieven": {
+        "zk": {
+          "variabel": true,
+          "hint": "Niveau 1: € 0,50 / niveau 2: € 1,12 (per kwartaal)"
+        },
+        "vgz": {
+          "variabel": true,
+          "hint": "Basis € 0,50 + aanvullend € 0,25–€ 0,50 per kwartaal",
+          "max": 1.0
+        }
+      }
+    },
+    {
+      "vektis": "30140",
+      "omschrijving": "Resultaatbeloning regiospecifieke indicatoren",
+      "tarieven": {
+        "menzis": {
+          "variabel": true,
+          "hint": "Regiospecifieke indicatoren, maximaal € 0,90",
+          "max": 0.9
+        }
+      }
+    },
+    {
+      "vektis": "31040",
+      "omschrijving": "Kwaliteit (praktijkaccreditatie)",
+      "tarieven": {
+        "zk": 0.22,
+        "menzis": {
+          "variabel": true,
+          "hint": "Accreditatie € 0,41 + deelname toetsgroepen € 0,41 (zie bijlage Resultaatbeloningen)",
+          "max": 0.82
+        },
+        "cz": 0.24
+      }
+    },
+    {
+      "vektis": "31080",
+      "omschrijving": "Taakdelegatie",
+      "tarieven": {
+        "zk": {
+          "variabel": true,
+          "hint": "Afhankelijk van inzet en aantal patiënten"
+        }
+      }
+    },
+    {
+      "vektis": "31174",
+      "omschrijving": "Praktijkmanagement huisartsenzorg",
+      "tarieven": {
+        "zk": {
+          "variabel": true,
+          "hint": "Afhankelijk van inzet en aantal patiënten"
+        },
+        "menzis": {
+          "variabel": true,
+          "hint": "€ 1,62 volgens bijlage Praktijkmanagement",
+          "max": 1.62
+        },
+        "vgz": {
+          "variabel": true,
+          "hint": "Op basis van uren: 1 u € 0,33 · 2 u € 0,66 · 3 u € 0,99 · 4 u € 1,32 · 4,5 u € 1,49",
+          "max": 1.49
+        },
+        "cz": {
+          "variabel": true,
+          "hint": "Praktijkmanager B: € 1,23 · Praktijkmanager C: € 1,41 (na goedkeuring CZ)",
+          "max": 1.41
+        }
+      }
+    },
+    {
+      "vektis": "31279",
+      "omschrijving": "Prestatie spiegelinformatie",
+      "tarieven": {
+        "zk": 0.29
+      }
+    },
+    {
+      "vektis": "31315",
+      "omschrijving": "Resultaatbeloning farmacotherapeutisch overleg",
+      "tarieven": {
+        "zk": {
+          "variabel": true,
+          "hint": "Niveau 3: € 1,61 / niveau 4: € 2,14 (per jaar)"
+        }
+      }
+    },
+    {
+      "vektis": "31343",
+      "omschrijving": "Innovatie module POH-GGZ",
+      "tarieven": {
+        "zk": {
+          "variabel": true,
+          "hint": "Op aanvraag"
+        },
+        "vgz": {
+          "variabel": true,
+          "hint": "Volgens afspraak (lijst noemt € 0,00)"
+        },
+        "cz": {
+          "variabel": true,
+          "hint": "Variabel (na goedkeuring CZ)"
+        }
+      }
+    },
+    {
+      "vektis": "31383",
+      "omschrijving": "Borgen continuïteit huisartsenzorg (moeilijk bereikbare gebieden)",
+      "tarieven": {
+        "cz": 0.82
+      }
+    },
+    {
+      "vektis": "31384",
+      "omschrijving": "Inzet praktijkscan",
+      "tarieven": {
+        "cz": 0.27
+      }
+    },
+    {
+      "vektis": "31392",
+      "omschrijving": "Module integrale zorg kwetsbare ouderen, optie 2",
+      "tarieven": {
+        "menzis": {
+          "variabel": true,
+          "hint": "Volgens bijlage; bij maximale inzet POH-O € 26,85",
+          "max": 26.85
+        }
+      }
+    },
+    {
+      "vektis": "31423",
+      "omschrijving": "Praktijkmanager wijk",
+      "tarieven": {
+        "cz": 0.64
+      }
+    },
+    {
+      "vektis": "31454",
+      "omschrijving": "Praktijkdigitalisering",
+      "tarieven": {
+        "cz": 0.69
+      }
+    },
+    {
+      "vektis": "31455",
+      "omschrijving": "Versterking samenwerking regio (vaste stimuleringsgelden)",
+      "tarieven": {
+        "cz": {
+          "variabel": true,
+          "hint": "Variabel (na goedkeuring CZ)"
+        }
+      }
+    },
+    {
+      "vektis": "31457",
+      "omschrijving": "Valrisicobeoordeling",
+      "tarieven": {
+        "zk": 23.23,
+        "menzis": 23.23,
+        "vgz": 22.53,
+        "cz": 23.23
+      }
+    },
+    {
+      "vektis": "31467",
+      "omschrijving": "Valrisicobeoordeling door POH",
+      "tarieven": {
+        "vgz": 22.53,
+        "cz": 23.23
+      }
+    },
+    {
+      "vektis": "31471",
+      "omschrijving": "Module integrale zorg kwetsbare ouderen, optie 1",
+      "tarieven": {
+        "menzis": 217.4
+      }
+    },
+    {
+      "vektis": "31477",
+      "omschrijving": "Opslag Wlz plus voor kwetsbare ouderen",
+      "tarieven": {
+        "menzis": 54.75
+      }
+    },
+    {
+      "vektis": "31479",
+      "omschrijving": "Ondersteuning opstart nieuwe huisartsenpraktijk",
+      "tarieven": {
+        "vgz": {
+          "variabel": true,
+          "hint": "Volgens afspraak (lijst noemt € 0,00)"
+        }
+      }
+    },
+    {
+      "vektis": "31480",
+      "omschrijving": "Ondersteuning opstart nieuwe huisartsenpraktijk via regionale huisartsenorganisatie",
+      "tarieven": {
+        "vgz": {
+          "variabel": true,
+          "hint": "Volgens afspraak (lijst noemt € 0,00)"
+        }
+      }
+    },
+    {
+      "vektis": "31481",
+      "omschrijving": "Ondersteuning overname huisartsenpraktijk",
+      "tarieven": {
+        "vgz": {
+          "variabel": true,
+          "hint": "Volgens afspraak (lijst noemt € 0,00)"
+        }
+      }
+    },
+    {
+      "vektis": "31482",
+      "omschrijving": "Ondersteuning overname huisartsenpraktijk via regionale huisartsenorganisatie",
+      "tarieven": {
+        "vgz": {
+          "variabel": true,
+          "hint": "Volgens afspraak (lijst noemt € 0,00)"
+        }
+      }
+    }
+  ]
+}
