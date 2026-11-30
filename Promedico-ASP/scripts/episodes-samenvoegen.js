@@ -29,10 +29,9 @@
   const UITSLUITEN = 'ALGEMEEN JOURNAAL';
 
   const SEL = {
-    menuEpisoden: '#MainMenu-MedischDossier-Episoden',
     rij:          'tr[episodeid]',
-    doelKiezen:   '#btnSelectTargetEpisode',
-    samenvoegen:  '#btnEpisodenSamenvoegen'
+    doelKiezen:   '#btnSelectTargetEpisode',   // knoptekst "Episoden samenvoegen": opent de doelkeuze
+    samenvoegen:  '#btnEpisodenSamenvoegen'    // knoptekst "Samenvoegen": voegt direct samen
   };
 
   let stopGevraagd = false;
@@ -95,10 +94,10 @@
     return !!el && el.getClientRects().length > 0;
   }
 
-  function jaKnop() {
-    return zoekAlle('button.gwt-Button, button, input[type="button"]')
-      .find(b => zichtbaar(b) && (b.textContent || b.value || '').trim() === 'Ja') || null;
+  function ingeschakeld(el) {
+    return zichtbaar(el) && !el.disabled && el.getAttribute('aria-disabled') !== 'true' && !/disabled/i.test(el.className);
   }
+
 
   const pauze = ms => new Promise(r => setTimeout(r, ms));
 
@@ -149,30 +148,6 @@
     return zoekAlle(`${SEL.rij}[episodeid="${CSS.escape(id)}"]`).find(zichtbaar) || null;
   }
 
-  function zichtbareRijIds() {
-    return zoekAlle(SEL.rij).filter(zichtbaar).map(r => r.getAttribute('episodeid')).join(',');
-  }
-
-  /**
-   * Opent het episodeoverzicht opnieuw via het menu en wacht tot de lijst een seconde
-   * onveranderd is. Na een samenvoeging bouwt Promedico de lijst opnieuw op; zonder deze
-   * stap klikte het script in de oude, net vervangen lijst.
-   */
-  async function herlaadOverzicht() {
-    const menu = document.querySelector(SEL.menuEpisoden);
-    if (!menu) throw new Error('Menu Episoden niet gevonden');
-    klik(menu);
-    await pauze(STAP_PAUZE_MS);
-    await wachtOp(opOverzicht, 'episodeoverzicht');
-    let vorige = '';
-    let stabielSinds = 0;
-    await wachtOp(() => {
-      const nu = zichtbareRijIds();
-      if (nu !== vorige) { vorige = nu; stabielSinds = Date.now(); return false; }
-      return opOverzicht() && Date.now() - stabielSinds >= 1000;
-    }, 'stabiel episodeoverzicht');
-  }
-
   /**
    * Voegt alle episodes van een groep samen in de gekozen doelepisode. Controleert vooraf
    * dat alle episodes nog in het overzicht staan.
@@ -204,7 +179,9 @@
       throw new Error(`ICPC ${groep.icpc}: aanvinken mislukt`);
     }
 
-    klik(zoek(SEL.doelKiezen));
+    const doelKnop = await wachtOp(() => { const k = zoek(SEL.doelKiezen); return ingeschakeld(k) ? k : null; },
+      `knop 'Episoden samenvoegen' (ICPC ${groep.icpc})`);
+    klik(doelKnop);
     // In de doelkeuze heeft elke episode een radioknop; kies het vooraf getoonde doel.
     const radio = await wachtOp(() => {
       const r = rijVan(groep.doelId);
@@ -215,24 +192,14 @@
     await pauze(STAP_PAUZE_MS);
     if (!radio.checked) throw new Error(`ICPC ${groep.icpc}: doelepisode kiezen mislukt`);
 
-    const ingeschakeld = k => zichtbaar(k) && !k.disabled && k.getAttribute('aria-disabled') !== 'true' && !/disabled/i.test(k.className);
     let knop;
     try {
       knop = await wachtOp(() => { const k = zoek(SEL.samenvoegen); return ingeschakeld(k) ? k : null; }, 'knop Samenvoegen');
     } catch {
-      throw new Error(`ICPC ${groep.icpc}: knop 'Episoden samenvoegen' blijft uitgeschakeld. Controleer de selectie en de gekozen doelepisode.`);
+      throw new Error(`ICPC ${groep.icpc}: knop 'Samenvoegen' blijft uitgeschakeld. Controleer de gekozen doelepisode.`);
     }
+    // Promedico voegt direct samen na deze klik; er komt geen bevestigingsvraag.
     klik(knop);
-    let ja;
-    try {
-      ja = await wachtOp(jaKnop, 'bevestigingsvraag');
-    } catch (e) {
-      // Voor diagnose: welke knoppen zijn er op dit moment zichtbaar (alleen knopteksten).
-      const zichtbareKnoppen = zoekAlle('button, input[type="button"], input[type="submit"]')
-        .filter(zichtbaar).map(b => (b.textContent || b.value || '').trim() || b.id).filter(Boolean);
-      throw new Error(`${e.message}. Zichtbare knoppen: ${zichtbareKnoppen.join(', ') || 'geen'}`);
-    }
-    klik(ja);
 
     // Klaar als we terug zijn in het overzicht en de samengevoegde episodes weg zijn.
     const weg = groep.episodes.filter(e => e.id !== groep.doelId).map(e => e.id);
@@ -241,10 +208,8 @@
     return 'samengevoegd';
   }
 
-  /** Laadt het overzicht opnieuw en voegt daarna de hele groep in één keer samen. */
   async function voegGroepSamen(groep) {
     controleerStop();
-    await herlaadOverzicht();
     return voegAlleSamen(groep);
   }
 
