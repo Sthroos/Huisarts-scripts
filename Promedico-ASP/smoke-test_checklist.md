@@ -36,6 +36,18 @@ afwijkingen onderaan.
 ## delenWeghalen — Verplaats en Verberg Delen
 - [ ] "Delen"-blok correct verborgen in deelcontact
 
+## medicatieSamenvoegen — Dubbele medicatie samenvoegen (testpatiënt!)
+- [ ] Knop verschijnt op het medicatieoverzicht
+- [ ] Overzicht toont alleen middelen met exact dezelfde productnaam, met aantal
+- [ ] Uitgevinkt middel wordt niet samengevoegd; aangevinkt wel
+- [ ] Andere sterkte/vorm (bijv. 10 mg vs 50 mg) blijft apart
+
+## episodesSamenvoegen — Episodes samenvoegen (testpatiënt!)
+- [ ] Knop verschijnt op het episodeoverzicht
+- [ ] Per groep is de doelepisode te kiezen
+- [ ] Twee groepen achter elkaar worden beide samengevoegd
+- [ ] Gekozen doelepisode (omschrijving) blijft over
+
 ## econsultTemplates — E-consult Template Responses
 - [ ] Sjabloon-knop vult juiste tekst in
 
@@ -80,6 +92,13 @@ afwijkingen onderaan.
 ## soepSjablonen — SOEP Sjablonen
 - [ ] Sjabloon vult juiste SOEP-velden
 
+## tarievenBijwerken — Tarieven bijwerken
+- [ ] Knop verschijnt op Onderhoud > Tarieven
+- [ ] Verzekeraarkeuze toont alle verzekeraars uit `tarieven/<jaar>.json`
+- [ ] Proefrun toont bij codes de huidige Praktijk/CTG-rijen (niet overal "—")
+- [ ] Eén code opslaan → nieuwe Praktijk-rij 01-01-jjjj t/m 01-01-jjjj+1; oude rij ongewijzigd
+- [ ] Tweede proefrun: die code staat bij "al goed"
+
 ## teleqBellen — Bellen via TeleQ
 - [ ] 📞-knop verschijnt bij telefoonnummer
 - [ ] Klik opent/hergebruikt TeleQ-tab en vult nummer correct in
@@ -103,6 +122,8 @@ afwijkingen onderaan.
 - [ ] Extensie laadt zonder console-errors bij page load (DEBUG=true tijdelijk aan om te checken)
 - [ ] Master-toggle uit → alle scripts inactief
 - [ ] Onboarding-wizard doorlopen op schone install
+- [ ] Na update van de extensie + F5: storage-bridge werkt (bijv. Zorgdomein-menu toont instellingen)
+- [ ] Links naar privacybeleid en support in de store-listings zijn bereikbaar
 
 ## Afwijkingen gevonden tijdens deze test-ronde
 _(vul in, of verwijder deze sectie als alles slaagt)_

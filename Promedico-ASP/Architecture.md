@@ -54,7 +54,7 @@ tussen praktijk-installaties), geeft directe visuele feedback, en blokkeert
 het schrijven i.p.v. te vertrouwen op een vooraf-uitgeschakelde vlag.
 
 **Consequentie voor nieuwe scripts.** Elk nieuw schrijfscript dat een
-hardcoded Promedico-ID gebruikt, moet dit patroon overnemen (zie
+hardcoded Promedico-*data*-ID (bepaling, verrichting) gebruikt, moet dit patroon overnemen (zie
 `soep-metingen.js` en `verrichting-quick-buttons.js` als referentie).
 
 ## 4. In-memory / sessionStorage i.p.v. persistente opslag voor patiëntdata
@@ -73,3 +73,30 @@ nog nodig is voor de actieve workflow.
 **Consequentie voor nieuwe scripts.** Patiëntdata mag nooit in
 `chrome.storage.local` terechtkomen, ook niet tijdelijk. Gebruik
 module-variabelen (single-tab) of `sessionStorage` met expliciete TTL.
+
+## 5. Schrijfscripts die Promedico-schermen bedienen
+
+**Wat.** `tarieven-bijwerken.js`, `medicatie-samenvoegen.js` en
+`episodes-samenvoegen.js` gebruiken geen hardcoded data-ID's, maar bedienen
+de gewone Promedico-schermen (knoppen, keuzerondjes, formuliervelden), zoals
+een gebruiker dat met de hand doet.
+
+**Patroon.**
+- **Eerst overzicht, dan schrijven.** De gebruiker ziet vooraf wat er gebeurt
+  en kiest per item (code, middel, groep). Tarieven heeft een volledige
+  proefrun die alleen leest.
+- **Wachten op toestand, niet op tijd.** Elke stap wacht op een concreet
+  element of een ingeschakelde knop, met een vaste time-out en een foutmelding
+  die zegt waarop gewacht werd. Geen vaste pauzes als synchronisatie.
+- **Controle na schrijven.** Tarieven leest na *Opslaan* het scherm opnieuw
+  en stopt als de verwachte rij er niet staat; de samenvoegscripts wachten tot
+  de samengevoegde regels verdwenen zijn.
+- **Idempotent.** Opnieuw draaien slaat over wat al klopt.
+- **Geen aannames over optionele stappen.** Een bevestigingsvraag die in het
+  ene scherm wel en in het andere niet bestaat (medicatie wel, episodes niet),
+  is per scherm vastgesteld door het met de hand te doen.
+
+**Consequentie voor nieuwe scripts.** Leg bij een nieuw scherm eerst de echte
+handmatige volgorde vast (element-ID's per stap via de console) voordat je
+automatiseert; overgenomen selectors uit andere extensies zijn een startpunt,
+geen bewijs.

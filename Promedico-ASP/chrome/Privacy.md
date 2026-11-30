@@ -1,7 +1,7 @@
 # Privacyverklaring — Promedico ASP Helper
 # Privacy Policy — Promedico ASP Helper
 
-*Laatst bijgewerkt / Last updated: mei 2026*
+*Laatst bijgewerkt / Last updated: december 2026*
 
 ---
 
@@ -52,6 +52,8 @@ De volgende gegevens worden gelezen uit de Promedico-ASP interface maar niet bew
 - Inhoud van het SOEP-journaal (sjabloon- en tekst-scripts, consult-herstel)
 - Meetwaarden die de huisarts invult in het metingen-paneel (worden direct naar Promedico opgeslagen, niet door de extensie bewaard)
 - ICPC-codes en declaratiecodes (verrichtingknoppen en brief-verwerker)
+- Productnamen in de medicatielijst van de geopende patiënt (dubbele medicatie samenvoegen; alleen in het geheugen van het tabblad zolang het script draait)
+- Omschrijving, ICPC-code en datums van de episodes van de geopende patiënt (episodes samenvoegen; alleen in het geheugen van het tabblad zolang het script draait)
 
 ### 3b. Patiëntgegevens — tijdelijk opgeslagen
 
@@ -71,6 +73,7 @@ De volgende niet-patiëntgebonden gegevens worden permanent opgeslagen in `chrom
 - Geselecteerd regionaal profiel en bijbehorend Zorgdomein-menu
 - Instellingen voor BVO-uitstrijkje (koerier of niet) en CRP-aanvraag (POCT of handmatig)
 - Naam van de behandelend arts voor automatische selectie bij patiëntinschrijving (voorletters en achternaam, ingevuld door de gebruiker tijdens de installatie-wizard)
+- Praktijkspecifieke tarieven die de gebruiker invult in *Tarieven bijwerken* (bedragen per jaar en verzekeraar, bijvoorbeeld voor POH-GGZ of praktijkmanagement)
 
 De volgende gegevens worden opgeslagen in de `localStorage` van `promedico-asp.nl` (geen patiëntgegevens):
 
@@ -79,6 +82,13 @@ De volgende gegevens worden opgeslagen in de `localStorage` van `promedico-asp.n
 - Tijdelijke ZorgDomein-doel-URL (wordt direct na gebruik gewist)
 
 Deze instellingen bevatten geen patiëntgegevens en zijn uitsluitend bedoeld voor de werking van de extensie.
+
+### 3d. Wijzigingen in Promedico op instructie van de gebruiker
+
+Drie scripts wijzigen gegevens in Promedico, uitsluitend na een overzicht en een expliciete bevestiging door de gebruiker:
+
+- **Tarieven bijwerken** voegt Praktijk-tariefregels toe in Onderhoud > Tarieven (praktijkinstellingen, geen patiëntgegevens). De tarieven komen uit een met de extensie meegeleverd bestand (`tarieven/<jaar>.json`) en uit bedragen die de gebruiker zelf invult.
+- **Dubbele medicatie samenvoegen** en **Episodes samenvoegen** voegen regels in het dossier van de geopende patiënt samen via de samenvoegfunctie van Promedico zelf. De gebruiker kiest per middel of groep wat er wordt samengevoegd. Samenvoegen is in Promedico niet terug te draaien.
 
 ---
 
@@ -97,7 +107,7 @@ De extensie maakt uitsluitend de volgende externe verbindingen:
 
 | Bestemming | Doel | Bevat patiëntdata? |
 |---|---|---|
-| `www.promedico-asp.nl` | Normale werking van Promedico-ASP. Meetwaarden worden opgeslagen via geauthenticeerde POST-verzoeken met de sessiecookie van de ingelogde huisarts. De extensie valideert ook dagelijks of bepaling-IDs en verrichting-IDs nog kloppen via GET- en POST-verzoeken zonder patiëntcontext. | Ja (meetwaarden opslaan) — uitsluitend binnen de bestaande zorgrelatie. Nee (ID-validatie). |
+| `www.promedico-asp.nl` | Normale werking van Promedico-ASP. Meetwaarden worden opgeslagen via geauthenticeerde POST-verzoeken met de sessiecookie van de ingelogde huisarts. Tarieven bijwerken en de samenvoegscripts bedienen de gewone Promedico-schermen, zoals de gebruiker dat met de hand zou doen. De extensie valideert ook dagelijks of bepaling-IDs en verrichting-IDs nog kloppen via GET- en POST-verzoeken zonder patiëntcontext. | Ja (meetwaarden opslaan) — uitsluitend binnen de bestaande zorgrelatie. Nee (ID-validatie). |
 | `www.zorgdomein.nl` | Navigatie naar verwijzingsformulieren via het Zorgdomein-menu | Nee |
 | `www.zneller.nl` | Voorinvullen van ZN-formulieren met patiëntgegevens op initiatief van de huisarts | Naam, geboortedatum, adres |
 | `app.medischelogistiek.nl` | Openen van koerier-portaal na BVO-uitstrijkje (alleen als koerier-optie actief is) | Nee |
@@ -198,6 +208,8 @@ The following data is read from the Promedico-ASP interface but not retained:
 - Contents of the SOAP journal (template and text scripts, consult recovery)
 - Measurement values entered by the GP in the measurements panel (saved directly to Promedico, not retained by the extension)
 - ICPC codes and billing codes (procedure buttons and letter processor)
+- Product names in the medication list of the open patient (merge duplicate medication; held only in the tab's memory while the script runs)
+- Description, ICPC code and dates of the open patient's episodes (merge episodes; held only in the tab's memory while the script runs)
 
 ### 13b. Patient data — temporarily stored
 
@@ -217,6 +229,7 @@ The following non-patient data is stored permanently in `chrome.storage.local` (
 - Selected regional profile and associated Zorgdomein menu
 - Settings for cervical smear workflow (courier or not) and CRP request (POCT or manual)
 - Name of the treating GP for automatic selection in the patient registration form (initials and surname, entered by the user during the setup wizard)
+- Practice-specific tariffs entered by the user in *Update tariffs* (amounts per year and insurer, e.g. for mental-health nurse support or practice management)
 
 The following data is stored in the `localStorage` of `promedico-asp.nl` (no patient data):
 
@@ -225,6 +238,13 @@ The following data is stored in the `localStorage` of `promedico-asp.nl` (no pat
 - Temporary Zorgdomein target URL (deleted immediately after use)
 
 These settings contain no patient data and are used solely for the operation of the extension.
+
+### 13d. Changes in Promedico at the user's instruction
+
+Three scripts change data in Promedico, only after showing an overview and receiving explicit confirmation from the user:
+
+- **Update tariffs** adds practice tariff rows under Maintenance > Tariffs (practice settings, no patient data). The tariffs come from a file shipped with the extension (`tarieven/<year>.json`) and from amounts the user enters.
+- **Merge duplicate medication** and **Merge episodes** merge entries in the open patient's record using Promedico's own merge function. The user chooses per medicine or group what is merged. Merging cannot be undone in Promedico.
 
 ---
 
@@ -243,7 +263,7 @@ The extension makes only the following external connections:
 
 | Destination | Purpose | Contains patient data? |
 |---|---|---|
-| `www.promedico-asp.nl` | Normal Promedico-ASP operation. Measurement values are saved via authenticated POST requests using the GP's session cookie. The extension also validates daily whether measurement and procedure IDs are still correct via GET and POST requests that contain no patient context. | Yes (saving measurements) — exclusively within the existing care relationship. No (ID validation). |
+| `www.promedico-asp.nl` | Normal Promedico-ASP operation. Measurement values are saved via authenticated POST requests using the GP's session cookie. Update tariffs and the merge scripts operate the regular Promedico screens, as the user would do by hand. The extension also validates daily whether measurement and procedure IDs are still correct via GET and POST requests that contain no patient context. | Yes (saving measurements) — exclusively within the existing care relationship. No (ID validation). |
 | `www.zorgdomein.nl` | Navigation to referral forms via the Zorgdomein menu | No |
 | `www.zneller.nl` | Pre-filling ZN forms with patient data at the GP's initiative | Name, date of birth, address |
 | `app.medischelogistiek.nl` | Opening the courier portal after a cervical smear (only when the courier option is active) | No |

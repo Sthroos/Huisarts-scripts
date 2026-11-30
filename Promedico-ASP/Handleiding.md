@@ -617,10 +617,13 @@ Voegt een uitgebreid menu toe waarmee je direct vanuit Promedico naar een specif
 Zet de Praktijk-tarieven over naar het nieuwe jaar, op basis van het meegeleverde tarievenbestand (`tarieven/<jaar>.json`). Vervangt de jaarlijkse handmatige "werk alles bij"-sessie.
 
 **Hoe het werkt:**
-1. Kies het jaar (huidig of komend, afhankelijk van welke bestanden er zijn) en de verzekeraar (standaard Zilveren Kruis).
-2. Vul de tarieven in die per praktijk verschillen (kostprijs, taakdelegatie, praktijkmanagement, resultaatbeloning). Leeg laten = niet bijwerken. Ingevulde waarden worden per jaar en verzekeraar onthouden.
+1. Kies het jaar (huidig of komend, afhankelijk van welke bestanden er zijn) en de verzekeraar: Zilveren Kruis (standaard), Menzis, VGZ of CZ.
+2. Vul de tarieven in die per praktijk verschillen (POH-GGZ, taakdelegatie, praktijkmanagement, resultaatbeloningen, stoppen met roken bij ZK). Deze bedragen staan in je eigen overeenkomst met de verzekeraar (bij ZK: sectie E "Samenvatting afspraken"). Leeg laten = niet bijwerken. Komma of punt mag. Ingevulde waarden worden per jaar en verzekeraar onthouden.
 3. **Proefrun:** het script leest de lijsten en opent elke actieve code. Er wordt niets opgeslagen. Je krijgt per code het huidige en het nieuwe tarief te zien.
-4. Controleer het overzicht en klik op **Wijzigingen opslaan**.
+4. Controleer het overzicht. Per code staat een vinkje: alleen aangevinkte codes worden opgeslagen. Codes met alleen een CTG-rij staan standaard uit (het landelijke tarief zet Promedico zelf klaar, meestal in december); codes met een Praktijk-rij staan standaard aan.
+5. Klik op **Wijzigingen opslaan**. Na elke code controleert het script of de nieuwe rij goed is opgeslagen; zo niet, dan stopt het.
+
+> **Tip:** test de eerste keer met één code (alles uitvinken behalve één), controleer die in Promedico en draai daarna de rest.
 
 **Regels per code:**
 - **CTG-rijen** (landelijk, door Promedico beheerd) worden nooit gewijzigd.
@@ -634,8 +637,10 @@ Zet de Praktijk-tarieven over naar het nieuwe jaar, op basis van het meegeleverd
 - Codes uit het tarievenbestand die niet actief zijn, kun je laten activeren. Alleen vervangende codes (bijv. 13053/13054 voor het behandelwensgesprek) staan standaard aan.
 - Actieve codes die niet in het tarievenbestand staan, kun je laten deactiveren. Standaard staat niets aangevinkt.
 
-**Nieuw jaar toevoegen:**
-Voeg `tarieven/<jaar>.json` toe (zelfde structuur, met `bronnen`), verwijder het oudste bestand en maak een release. Het script vindt de jaren zelf.
+**Planning:** draai de module vóór de eerste declaratie van het nieuwe jaar. Controleer in de tweede helft van december met een tweede proefrun of Promedico de CTG-rijen en nieuwe landelijke codes heeft klaargezet.
+
+**Nieuw jaar toevoegen (ontwikkelaar):**
+Voeg `tarieven/<jaar>.json` toe (zelfde structuur, met `bronnen` en `opmerkingen`), verwijder het oudste bestand en maak een release. Het script vindt de jaren zelf. Bronnen: de NZa-prestatie- en tariefbeschikking (plus eventuele wijzigingsbesluiten) en de tarievenlijsten van de verzekeraars.
 
 ---
 
@@ -688,3 +693,5 @@ Na de onboarding zijn alle relevante scripts direct correct geconfigureerd voor 
 ### Aan/uitzetten van scripts
 
 Klik op het extensie-icoon (rechtsbovenin de browser) om de popup te openen. Elk script heeft een eigen schakelaar. Wijzigingen gaan direct in.
+
+> **Na een update van de extensie:** herlaad Promedico één keer met **F5**. Tot die tijd kunnen scripts die instellingen lezen of opslaan (bijv. Tarieven bijwerken, Zorgdomein-menu) een time-out geven.
