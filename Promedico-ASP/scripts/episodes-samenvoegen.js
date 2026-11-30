@@ -157,6 +157,17 @@
     const rijen = groep.episodes.map(e => rijVan(e.id));
     if (rijen.some(r => !r)) return 'gewijzigd';
 
+    // Vinkjes die nog aan staan (bijv. van de vorige groep) eerst uitzetten: met een
+    // gemengde selectie schakelt Promedico 'Episoden samenvoegen' uit.
+    const groepIds = new Set(groep.episodes.map(e => e.id));
+    for (const andere of zoekAlle(SEL.rij).filter(r => zichtbaar(r) && !groepIds.has(r.getAttribute('episodeid')))) {
+      const v = andere.querySelector('input[type="checkbox"]');
+      if (v && v.checked) { klik(v); await pauze(STAP_PAUZE_MS); }
+    }
+    if (zoekAlle(SEL.rij).some(r => !groepIds.has(r.getAttribute('episodeid')) && r.querySelector('input[type="checkbox"]:checked'))) {
+      throw new Error(`ICPC ${groep.icpc}: andere episodes blijven geselecteerd`);
+    }
+
     for (const rij of rijen) {
       const vink = rij.querySelector('input[type="checkbox"]');
       if (!vink) throw new Error(`ICPC ${groep.icpc}: geen selectievakje`);
@@ -178,7 +189,13 @@
     await pauze(STAP_PAUZE_MS);
     if (!radio.checked) throw new Error(`ICPC ${groep.icpc}: doelepisode kiezen mislukt`);
 
-    const knop = await wachtOp(() => { const k = zoek(SEL.samenvoegen); return zichtbaar(k) ? k : null; }, 'knop Samenvoegen');
+    const ingeschakeld = k => zichtbaar(k) && !k.disabled && k.getAttribute('aria-disabled') !== 'true' && !/disabled/i.test(k.className);
+    let knop;
+    try {
+      knop = await wachtOp(() => { const k = zoek(SEL.samenvoegen); return ingeschakeld(k) ? k : null; }, 'knop Samenvoegen');
+    } catch {
+      throw new Error(`ICPC ${groep.icpc}: knop 'Episoden samenvoegen' blijft uitgeschakeld. Controleer de selectie en de gekozen doelepisode.`);
+    }
     klik(knop);
     let ja;
     try {
