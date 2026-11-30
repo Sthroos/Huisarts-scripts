@@ -4,7 +4,7 @@
 // Werkwijze:
 //   1. Het episodeoverzicht lezen en groeperen op ICPC-code (≥2 episodes).
 //      Groepen met een "ALGEMEEN JOURNAAL"-episode worden overgeslagen.
-//   2. Doel per groep: de episode met de meest recente datum (zichtbaar in het overzicht).
+//   2. Doel per groep: door de gebruiker gekozen (voorgeselecteerd: meest recente datum).
 //   3. Overzicht met per groep een vinkje; voor de aangevinkte groepen: episodes
 //      aanvinken, doel kiezen, samenvoegen.
 //
@@ -204,7 +204,7 @@
     #ph-epi-paneel footer { padding:12px 20px; border-top:1px solid #e5e7eb; display:flex; gap:8px; justify-content:flex-end; }
     #ph-epi-paneel button { padding:7px 14px; border-radius:5px; border:1px solid #cbd5e1; background:#f8fafc; cursor:pointer; font:inherit; }
     #ph-epi-paneel button.primair { background:#1D58CB; color:#fff; border-color:#1D58CB; }
-    #ph-epi-paneel ul { margin:4px 0 10px 18px; padding:0; }
+    #ph-epi-paneel ul { margin:4px 0 10px 4px; padding:0; list-style:none; }
     #ph-epi-paneel .doel { font-weight:600; }
     #ph-epi-paneel label.rij { display:block; padding:4px 0 0; cursor:pointer; }
     #ph-epi-paneel .nb { color:#6b7280; font-size:12px; }
@@ -247,6 +247,7 @@
     const gekozen = new Set(groepen.map(g => g.icpc));
     const knop = el('button', { class: 'primair', onclick: () => verwerk(paneel, groepen.filter(g => gekozen.has(g.icpc))) },
       'Geselecteerde samenvoegen');
+    // Per groep kiest de gebruiker de doelepisode (standaard: meest recente datum).
     const groepBlok = g => {
       const v = el('input', { type: 'checkbox' });
       v.checked = true;
@@ -254,13 +255,19 @@
         if (v.checked) gekozen.add(g.icpc); else gekozen.delete(g.icpc);
         knop.disabled = gekozen.size === 0;
       });
+      const naam = `ph-epi-doel-${g.icpc}`;
       return el('div', {}, el('label', { class: 'rij' }, v, ' ', el('strong', {}, g.icpc)),
-        el('ul', {}, g.episodes.map(e => el('li', e.id === g.doelId ? { class: 'doel' } : {},
-          `${e.omschrijving || '(geen omschrijving)'} — ${e.datum || 'geen datum'}${e.id === g.doelId ? '  ← blijft over' : ''}`))));
+        el('div', { class: 'nb' }, 'Kies welke episode overblijft:'),
+        el('ul', {}, g.episodes.map(e => {
+          const r = el('input', { type: 'radio', name: naam });
+          r.checked = e.id === g.doelId;
+          r.addEventListener('change', () => { if (r.checked) g.doelId = e.id; });
+          return el('li', {}, el('label', {}, r, ` ${e.omschrijving || '(geen omschrijving)'} — ${e.datum || 'geen datum'}`));
+        })));
     };
     paneel.zet([
-      el('p', {}, `${groepen.length} ICPC-code(s) met meerdere episodes. Per groep blijft de vetgedrukte episode ` +
-        '(meest recente datum) over; de andere worden erin samengevoegd. Vink uit wat je niet wilt samenvoegen.'),
+      el('p', {}, `${groepen.length} ICPC-code(s) met meerdere episodes. Kies per groep welke episode overblijft ` +
+        '(voorgeselecteerd: meest recente datum); de andere worden erin samengevoegd. Vink uit wat je niet wilt samenvoegen.'),
       el('p', { class: 'nb' }, `Groepen met "${UITSLUITEN}" worden overgeslagen. Samenvoegen is in Promedico niet terug te draaien.`),
       ...groepen.map(groepBlok)
     ], [

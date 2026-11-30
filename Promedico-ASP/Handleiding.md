@@ -660,7 +660,7 @@ Voeg `tarieven/<jaar>.json` toe (zelfde structuur, met `bronnen`), verwijder het
 **Hoe het werkt:**
 1. Het script groepeert de episodes uit het overzicht op ICPC-code (2 of meer episodes met dezelfde code).
 2. Groepen met een episode *ALGEMEEN JOURNAAL* worden overgeslagen.
-3. Per groep blijft de episode met de meest recente datum over (vetgedrukt in het overzicht); de andere worden erin samengevoegd.
+3. Per groep kies je met een keuzerondje welke episode overblijft (voorgeselecteerd: de meest recente datum); de andere worden erin samengevoegd.
 4. Per ICPC-code staat er een vinkje. Vink uit wat je niet wilt samenvoegen en klik op **Geselecteerde samenvoegen**. Is het overzicht intussen veranderd, dan wordt die groep overgeslagen.
 
 > **Let op:** de overblijvende episode behoudt haar eigen omschrijving en kenmerken. Controleer in het overzicht of dat de goede is. Samenvoegen is niet terug te draaien. Werkt alleen op de patiënt die open staat.
