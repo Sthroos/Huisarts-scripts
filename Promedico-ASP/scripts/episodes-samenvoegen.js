@@ -29,6 +29,7 @@
   const UITSLUITEN = 'ALGEMEEN JOURNAAL';
 
   const SEL = {
+    menuEpisoden: '#MainMenu-MedischDossier-Episoden',
     rij:          'tr[episodeid]',
     doelKiezen:   '#btnSelectTargetEpisode',
     samenvoegen:  '#btnEpisodenSamenvoegen'
@@ -148,6 +149,30 @@
     return zoekAlle(`${SEL.rij}[episodeid="${CSS.escape(id)}"]`).find(zichtbaar) || null;
   }
 
+  function zichtbareRijIds() {
+    return zoekAlle(SEL.rij).filter(zichtbaar).map(r => r.getAttribute('episodeid')).join(',');
+  }
+
+  /**
+   * Opent het episodeoverzicht opnieuw via het menu en wacht tot de lijst een seconde
+   * onveranderd is. Na een samenvoeging bouwt Promedico de lijst opnieuw op; zonder deze
+   * stap klikte het script in de oude, net vervangen lijst.
+   */
+  async function herlaadOverzicht() {
+    const menu = document.querySelector(SEL.menuEpisoden);
+    if (!menu) throw new Error('Menu Episoden niet gevonden');
+    klik(menu);
+    await pauze(STAP_PAUZE_MS);
+    await wachtOp(opOverzicht, 'episodeoverzicht');
+    let vorige = '';
+    let stabielSinds = 0;
+    await wachtOp(() => {
+      const nu = zichtbareRijIds();
+      if (nu !== vorige) { vorige = nu; stabielSinds = Date.now(); return false; }
+      return opOverzicht() && Date.now() - stabielSinds >= 1000;
+    }, 'stabiel episodeoverzicht');
+  }
+
   /**
    * Voegt twee episodes samen (doel + één andere). Promedico voegt in de praktijk alleen
    * twee episodes tegelijk samen; met meer vinkjes doet de knop niets.
@@ -224,6 +249,7 @@
     const doel = groep.episodes.find(e => e.id === groep.doelId);
     for (const ander of groep.episodes.filter(e => e.id !== groep.doelId)) {
       controleerStop();
+      await herlaadOverzicht();
       const r = await voegPaarSamen({ icpc: groep.icpc, episodes: [doel, ander], doelId: doel.id });
       if (r !== 'samengevoegd') return r;
     }
