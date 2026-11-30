@@ -293,6 +293,7 @@
     var updates = {};
     SCRIPT_CONFIG.filter(function (s) { return s.riskLevel === 'write'; })
     .forEach(function (s) { updates[s.id + 'Enabled'] = true; });
+    updates.uitgebreidIngeschakeld = true;  // zodat later toegevoegde schrijfscripts ook aan gaan
     await _api.storage.local.set(updates);
     showToast('Uitgebreide functionaliteit ingeschakeld', 'success');
     updateEnableWriteButtonState();

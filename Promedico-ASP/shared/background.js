@@ -22,6 +22,23 @@ function checkOnboarding() {
   });
 }
 
+function isSchrijfscriptKey(key) {
+  return SCRIPT_CONFIG.some(s => s.riskLevel === 'write' && s.id + 'Enabled' === key);
+}
+
+/**
+ * Heeft de gebruiker 'uitgebreide functionaliteit' aangezet?
+ * Installaties van vóór de vlag: afgeleid zoals de onboarding-knop dat doet —
+ * aan als alle al bekende schrijfscripts aan staan.
+ * @param {Object} existing opgeslagen instellingen
+ * @returns {boolean}
+ */
+function bepaalUitgebreid(existing) {
+  if (typeof existing.uitgebreidIngeschakeld === 'boolean') return existing.uitgebreidIngeschakeld;
+  const bekend = SCRIPT_CONFIG.filter(s => s.riskLevel === 'write' && existing[s.id + 'Enabled'] !== undefined);
+  return bekend.length > 0 && bekend.every(s => existing[s.id + 'Enabled'] === true);
+}
+
 // Initialiseer standaardinstellingen bij installatie
 _api.runtime.onInstalled.addListener((details) => {
   const defaults = { scriptsEnabled: true };
@@ -34,10 +51,14 @@ _api.runtime.onInstalled.addListener((details) => {
   if (details.reason === 'install') {
     _api.storage.local.set(defaults);
   } else {
-    _api.storage.local.get(Object.keys(defaults)).then(existing => {
+    _api.storage.local.get(Object.keys(defaults).concat('uitgebreidIngeschakeld')).then(existing => {
       const toSet = {};
+      const uitgebreid = bepaalUitgebreid(existing);
+      if (existing.uitgebreidIngeschakeld === undefined) toSet.uitgebreidIngeschakeld = uitgebreid;
       for (const [key, value] of Object.entries(defaults)) {
-        if (existing[key] === undefined) toSet[key] = value;
+        if (existing[key] !== undefined) continue;
+        // Nieuwe schrijfscripts volgen de keuze 'uitgebreide functionaliteit' uit de onboarding
+        toSet[key] = (uitgebreid && isSchrijfscriptKey(key)) ? true : value;
       }
       if (Object.keys(toSet).length > 0) _api.storage.local.set(toSet);
     });
