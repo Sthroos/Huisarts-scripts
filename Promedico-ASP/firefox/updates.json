@@ -3,9 +3,9 @@
     "promedico-helper-dev@degrotedokter": {
       "updates": [
         {
-          "version": "2.6.0",
+          "version": "2.6.2",
           "update_link": "https://github.com/Sthroos/Huisarts-scripts/raw/main/Promedico-ASP/Promedico-Helper-Dev.xpi",
-          "update_hash": "sha256:3ed9dd3d7eef1ef901fd1332b6c88ee9d15df7820bfd139977306eca297cffa2"
+          "update_hash": "sha256:cc8379b85872b46630193152b694c6e255fe9bacb281e02ec83352b09e67feb9"
         }
       ]
     }
