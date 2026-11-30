@@ -291,22 +291,38 @@
     return doc.querySelector(`input[name="tarieven[${index}].${naam}"]:not([type="hidden"])`);
   }
 
+  /** Waarde van tarieven[i].<naam>; het zichtbare veld als dat er is, anders het verborgen veld. */
+  function waarde(doc, index, naam) {
+    const velden = [...doc.querySelectorAll(`input[name="tarieven[${index}].${naam}"]`)];
+    const v = velden.find(e => e.type !== 'hidden') || velden[0];
+    return v ? v.value.trim() : '';
+  }
+
+  /**
+   * Leest de actuele tariefrijen van het detailscherm via de veldnamen tarieven[i].*.
+   * Praktijk/CTG volgt uit het verborgen veld tarieven[i].praktijk (gevuld = Praktijk);
+   * rijen met tarieven[i].historie=true zijn verleden tijd en tellen niet mee.
+   */
   function leesTariefRijen(doc) {
-    return [...doc.querySelectorAll(SEL.bedrag)].map(input => {
-      const m = /tarieven\[(\d+)\]\./.exec(input.name);
-      if (!m) return null;
-      const index = Number(m[1]);
-      const tr = input.closest('tr');
-      const voor = tr && tr.querySelector('input.inputReadonly');
+    const indices = new Set();
+    doc.querySelectorAll('input[name^="tarieven["][name$="].ziekenfondsBedrag"]').forEach(e => {
+      const m = /^tarieven\[(\d+)\]\.ziekenfondsBedrag$/.exec(e.name);
+      if (m) indices.add(Number(m[1]));
+    });
+    return [...indices].sort((a, b) => a - b).map(index => {
+      const verzekeraar = waarde(doc, index, 'verzekeringsMaatschappij');
+      const bedragTekst = waarde(doc, index, 'ziekenfondsBedrag');
       return {
         index,
-        tariefVoor: voor ? voor.value.trim() : '',
-        bedragTekst: input.value,
-        bedrag: parseBedrag(input.value),
-        van: (veld(doc, index, 'geldigVan') || {}).value || '',
-        tot: (veld(doc, index, 'geldigTot') || {}).value || ''
+        historie: waarde(doc, index, 'historie') === 'true',
+        tariefVoor: verzekeraar ? 'Verzekeraar' : (waarde(doc, index, 'praktijk') ? 'Praktijk' : 'CTG'),
+        bewerkbaar: !!doc.querySelector(`input[name="tarieven[${index}].ziekenfondsBedrag"]:not([type="hidden"])`),
+        bedragTekst,
+        bedrag: parseBedrag(bedragTekst),
+        van: waarde(doc, index, 'geldigVan'),
+        tot: waarde(doc, index, 'geldigTot')
       };
-    }).filter(Boolean);
+    }).filter(r => !r.historie);
   }
 
   async function sluitDetail() {
@@ -403,8 +419,10 @@
       doc = await wachtOp(d => leesTariefRijen(d).some(r => !bekend.has(r.index)), `nieuwe tariefrij ${vektis}`);
       await pauze(STAP_PAUZE_MS);
       const nieuw = leesTariefRijen(doc).filter(r => !bekend.has(r.index));
-      if (nieuw.length !== 1 || nieuw[0].tariefVoor !== 'Praktijk' || nieuw[0].bedragTekst.trim()) {
-        throw new Error(`${vektis}: nieuwe rij niet zoals verwacht (geen lege Praktijk-rij)`);
+      // Een nieuwe rij heeft nog geen praktijk-id (die zet Promedico bij opslaan); controleer
+      // daarom op een lege, bewerkbare rij. Na opslaan volgt een controle op de Praktijk-rij.
+      if (nieuw.length !== 1 || !nieuw[0].bewerkbaar || nieuw[0].bedragTekst || nieuw[0].tariefVoor === 'Verzekeraar') {
+        throw new Error(`${vektis}: nieuwe rij niet zoals verwacht (geen lege, bewerkbare rij)`);
       }
       const i = nieuw[0].index;
       zetWaarde(vereist(doc, `input[name="tarieven[${i}].ziekenfondsBedrag"]:not([type="hidden"])`, 'Bedragveld'), formatBedrag(bedrag, komma));
