@@ -14,7 +14,10 @@ staan uitsluitend in GitHub Actions repository-secrets binnen de
 
 ## Credential-rotatie
 AMO-, Edge- en Chrome-credentials staan in GitHub Actions repository-secrets
-(environment `release`), niet meer lokaal in `.env`. Rotatie: Sebastiaan
-vervangt de secrets via Settings → Environments → release, bij vermoeden van
-compromittering direct, anders jaarlijks. Edge & Chrome API-key verloopt sowieso
-~90 dagen en wordt bij die gelegenheid meteen herzet.
+(environment `release`). Voor een lokale release met `release.sh` staat een
+kopie in `Promedico-ASP/.env` (nooit committen); houd beide gelijk.
+Rotatie: Sebastiaan vervangt de secrets via Settings → Environments → release,
+bij vermoeden van compromittering direct, anders jaarlijks.
+- **Edge:** API-key verloopt ~90 dagen; vernieuwen via Partner Center → Publish API.
+- **Chrome:** de refresh token verloopt niet zolang het OAuth-toestemmingsscherm
+  in Google Cloud op *In production* staat (in *Testing* na 7 dagen).

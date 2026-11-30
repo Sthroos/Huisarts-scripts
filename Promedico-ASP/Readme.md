@@ -47,8 +47,10 @@ De extensie bevat de volgende scripts, elk afzonderlijk aan/uit te zetten via de
 | Consult Kopiëren | Kopieer één of meerdere consulten uit het journaal als opgemaakte tekst |
 | Contactsoort Quick Buttons | Snelknoppen voor contactsoort bij consulten |
 | Correspondentie Upload | Drag & drop bestanden uploaden naar correspondentie |
+| Dubbele medicatie samenvoegen | Voegt dubbele medicatieregels van de geopende patiënt samen via Promedico's samenvoegscherm; per middel te kiezen |
 | Verplaats en Verberg Delen | UI-aanpassingen voor de delenweergave |
 | E-consult Template Responses | Vaste antwoordteksten voor e-consulten |
+| Episodes samenvoegen (zelfde ICPC) | Voegt episodes met dezelfde ICPC-code samen; per groep kiezen welke episode overblijft |
 | Herhaalrecepten Verwerken | Automatisering van herhaalrecepten workflow (vult ook *Genoeg voor* in met 30 dagen als leeg) |
 | Initialen in S-veld | Plaatst automatisch je initialen in het S-veld bij het openen van een consult |
 | Inschrijven en MEDOVD Import | Favorieten menu + inschrijven/MEDOVD automatisering |
@@ -59,6 +61,7 @@ De extensie bevat de volgende scripts, elk afzonderlijk aan/uit te zetten via de
 | Snel Consulten Invoeren | Snel consultteksten terugplaatsen en invoeren na een crash of na offline werken |
 | SOEP Measurements | Meetwaarden (gewicht, RR, pols, temp, etc.) invoeren vanuit SOEP |
 | SOEP Sjablonen | Sjablonen voor SOEP-notities |
+| Tarieven bijwerken (jaarlijks) | Zet de Praktijk-tarieven in Onderhoud > Tarieven over naar het nieuwe jaar, met proefrun vooraf (ZK, Menzis, VGZ, CZ) |
 | Verrichting Quick Buttons | Snel verrichtingen toevoegen via knoppen op het declaratiescherm |
 | Zneller Formulieren | Directe formulierenintegratie met Zneller.nl vanuit de P-regel |
 | Zorgdomein Quick Menu | Snelmenu voor Zorgdomein verwijzingen |
@@ -91,6 +94,8 @@ Promedico-ASP/
 │   └── storage-bridge-client.js
 ├── scripts/                     # Alle userscripts (gedeeld voor alle browsers)
 │   └── *.js
+├── tarieven/                    # Tarievenbestanden per jaar voor 'Tarieven bijwerken'
+│   └── <jaar>.json
 ├── dist/                        # Gegenereerd door build.sh, niet committen
 ├── build.sh                     # Bouwt Firefox en Chrome distributies
 ├── release.sh                   # Versie bumpen, signen, stores uploaden, GitHub push
@@ -119,6 +124,8 @@ cd Promedico-ASP
 # about:debugging → Tandwiel icon → Tijdelijke extensie laden → dist/firefox-dev.zip
 ```
 
+> De dev-build heeft hetzelfde extensie-ID als de storeversie (zie `build.sh`). Test daarom in een apart profiel (Developer Edition) en herlaad Promedico met **F5** na elke nieuwe build; anders reageert de storage-bridge niet (time-out).
+
 **Chrome/Edge:**
 ```bash
 ./build.sh chrome
@@ -128,18 +135,21 @@ cd Promedico-ASP
 
 ### Werken aan scripts
 
-Scripts staan in `scripts/`. Elk script heeft een bijbehorend `.json` bestand met metadata:
+Scripts staan in `scripts/`. Elk script heeft een vermelding in `shared/config.js`:
 
-```json
+```js
 {
-  "id": "mijnScript",
-  "name": "Mijn Script",
-  "description": "Wat het doet",
-  "enabled": true,
-  "scriptFile": "scripts/mijn-script.js",
-  "urlPatterns": ["https://www.promedico-asp.nl/promedico/*"]
-}
+  id: 'mijnScript',
+  name: 'Mijn Script',
+  description: 'Wat het doet',
+  enabled: false,              // nieuwe schrijfscripts standaard uit
+  riskLevel: 'write',          // of 'ui' / 'read' (icoon in de popup)
+  scriptFile: 'scripts/mijn-script.js',
+  urlPatterns: ['https://www.promedico-asp.nl/promedico/*']
+},
 ```
+
+Alle scripts worden als `<script>`-tag in de pagina geïnjecteerd (zie `Architecture.md`). Een script dat alleen in het hoofdvenster moet draaien, begint met `if (window !== window.top) return;`. Gebruik geen `document.currentScript`: Firefox geeft daar `null` voor scripts die een extensie invoegt.
 
 Na een wijziging: `./build.sh all` en herlaad de extensie in de browser.
 
@@ -147,54 +157,51 @@ Na een wijziging: `./build.sh all` en herlaad de extensie in de browser.
 
 ## Release uitbrengen
 
-### Vereisten
+Er zijn twee manieren; beide doen hetzelfde.
 
-Maak een `.env` bestand aan in `Promedico-ASP/` (nooit commit!):
+**A. GitHub Actions (voorkeur):** *Actions → Release → Run workflow*, vul versie en release notes in. De credentials staan als secrets in de environment `release` (zie `Maintainers.md`).
 
-```bash
-AMO_API_KEY=user:12345:678
-AMO_API_SECRET=abcdef1234567890abcdef1234567890
-```
-
-AMO credentials zijn te vinden op [addons.mozilla.org/developers](https://addons.mozilla.org/nl/developers/) → API-sleutels.
-
-Maak een `.gitignore` bestand aan in `Promedico-ASP/`:
+**B. Lokaal met `release.sh`:** vereist een `.env` in `Promedico-ASP/` (nooit committen). Zet waarden tussen enkele aanhalingstekens, zodat tekens als `;` of `&` in sleutels de shell niet breken:
 
 ```bash
-dist/
-web-ext-artifacts/
-.env
-node_modules/
-
-# Wel committen: Promedico-Helper-*.xpi en Promedico-Helper-*.zip
-*.xpi
-*.zip
-!Promedico-Helper-Scripts.xpi
-!Promedico-Helper-Chrome.zip
+AMO_API_KEY='user:12345:678'
+AMO_API_SECRET='…'
+EDGE_CLIENT_ID='…'
+EDGE_API_KEY='…'            # verloopt na ~90 dagen
+EDGE_PRODUCT_ID='…'
+CHROME_CLIENT_ID='…apps.googleusercontent.com'
+CHROME_CLIENT_SECRET='…'
+CHROME_REFRESH_TOKEN='…'    # zie hieronder
+CHROME_PUBLISHER_ID='…'
+CHROME_EXTENSION_ID='…'
 ```
-
-### Release uitvoeren
 
 ```bash
 cd Promedico-ASP
-./release.sh 1.9 "Beschrijving van de wijzigingen"
+./release.sh 2.6.0 "Beschrijving van de wijzigingen"
 ```
 
-Dit doet automatisch:
-1. Versienummer bijwerken in beide manifests
-2. `./build.sh all` uitvoeren
-3. Firefox XPI signeren via AMO (`web-ext sign`)
-4. `updates.json` bijwerken met nieuwe versie en SHA256 hash
-5. `Promedico-Helper-Chrome.zip` aanmaken
-6. Alles committen en pushen naar GitHub
+Het script controleert eerst de credentials (ongeldig = die store wordt overgeslagen) en vraagt dan om bevestiging. Daarna:
+1. Versienummer bijwerken in beide manifests en `./build.sh all` (listed Firefox krijgt automatisch +1 patch)
+2. Firefox unlisted signeren via AMO en `updates.json` bijwerken
+3. Chrome en Edge uploaden en publiceren via hun API's
+4. Committen en pushen naar GitHub
 
-### Na de release
+**Na de release:**
+- **Firefox listed:** upload `dist/firefox.zip` handmatig op [addons.mozilla.org/developers](https://addons.mozilla.org/nl/developers/).
+- **Chrome:** review duurt vaak 7+ dagen. Weigert de store het publiceren (`INVALID_ITEM_METADATA`), controleer dan in het [Developer Dashboard](https://chrome.google.com/webstore/devconsole) de privacy-vragen en of de links naar privacybeleid en support bereikbaar zijn. Gebruik:
+  - Privacybeleid: `https://github.com/Sthroos/Huisarts-scripts/blob/main/Promedico-ASP/chrome/Privacy.md`
+  - Support: `https://github.com/Sthroos/Huisarts-scripts/issues`
+- Laat gebruikers weten dat ze Promedico na de update één keer herladen (F5).
 
-**Firefox:** Wordt automatisch aangeboden aan bestaande gebruikers via de `update_url` in het manifest.
+**Credentials vernieuwen:**
+- **Edge:** [Partner Center](https://partner.microsoft.com/dashboard/microsoftedge) → Publish API → *Create API credentials*.
+- **Chrome:** zet het OAuth-toestemmingsscherm in Google Cloud op **In production** (in *Testing* verlopen refresh tokens na 7 dagen). Nieuwe refresh token via de [OAuth Playground](https://developers.google.com/oauthplayground): eigen client-ID/secret, scope `https://www.googleapis.com/auth/chromewebstore`.
+- Werk na vernieuwen zowel `.env` als de GitHub-secrets bij.
 
-**Chrome/Edge:** Upload de nieuwe versie handmatig via de respectievelijke store-consoles:
-- Chrome Web Store: [chromewebstore.google.com/u/0/developer/dashboard](https://chromewebstore.google.com/u/0/developer/dashboard)
-- Edge Add-ons: [partner.microsoft.com/dashboard](https://partner.microsoft.com/dashboard)
+### Jaarlijks: tarievenbestand
+
+Voor *Tarieven bijwerken* hoort er vóór de jaarwisseling een `tarieven/<jaar>.json` te zijn (NZa-tariefbeschikking + tarievenlijsten van ZK, Menzis, VGZ, CZ). Voeg het nieuwe jaar toe, verwijder het oudste en breng een release uit.
 
 ---
 
