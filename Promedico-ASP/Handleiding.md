@@ -29,6 +29,7 @@ Deze handleiding beschrijft alle scripts van de Promedico ASP Helper extensie. E
 21. [Zneller Formulieren](#21-zneller-formulieren)
 22. [Zorgdomein Quick Menu](#22-zorgdomein-quick-menu)
 23. [Tarieven bijwerken](#23-tarieven-bijwerken)
+24. [Dubbele medicatie samenvoegen](#24-dubbele-medicatie-samenvoegen)
 
 ---
 
@@ -634,6 +635,20 @@ Zet de Praktijk-tarieven over naar het nieuwe jaar, op basis van het meegeleverd
 
 **Nieuw jaar toevoegen:**
 Voeg `tarieven/<jaar>.json` toe (zelfde structuur, met `bronnen`), verwijder het oudste bestand en maak een release. Het script vindt de jaren zelf.
+
+---
+
+## 24. Dubbele medicatie samenvoegen
+
+**Waar te vinden:** Medisch dossier > Medicatie van een geopende patiënt. Rechtsonder verschijnt de knop **Dubbele medicatie samenvoegen**. Standaard uit; zet het script aan in de popup.
+
+**Hoe het werkt:**
+1. Het script zet het filter op *Alles* en leest alle pagina's van het medicatieoverzicht.
+2. Regels met **exact dezelfde productnaam** (zelfde middel, sterkte en vorm) vormen een groep.
+3. Je krijgt een overzicht met per middel een vinkje en het aantal regels. Vink uit wat je niet wilt samenvoegen en klik op **Geselecteerde samenvoegen**.
+4. Per aangevinkt middel opent het script een regel, klikt op *Samenvoegen* en voegt **alle kandidaten** samen die Promedico daar toont.
+
+> **Let op:** welke regels samengaan, bepaalt Promedico in het samenvoegscherm; in de test waren dat alleen regels van hetzelfde product (10 mg en 50 mg, of tablet en zetpil, bleven apart). Samenvoegen is niet terug te draaien. Werkt alleen op de patiënt die open staat. Er wordt niets opgeslagen buiten Promedico.
 
 ---
 
