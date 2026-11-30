@@ -149,6 +149,8 @@ Scripts staan in `scripts/`. Elk script heeft een vermelding in `shared/config.j
 },
 ```
 
+Schrijfscripts staan standaard uit. Heeft de gebruiker in de onboarding *uitgebreide functionaliteit* aangezet (`uitgebreidIngeschakeld`), dan zet `background.js` een nieuw schrijfscript bij de update automatisch aan.
+
 Alle scripts worden als `<script>`-tag in de pagina geïnjecteerd (zie `Architecture.md`). Een script dat alleen in het hoofdvenster moet draaien, begint met `if (window !== window.top) return;`. Gebruik geen `document.currentScript`: Firefox geeft daar `null` voor scripts die een extensie invoegt.
 
 Na een wijziging: `./build.sh all` en herlaad de extensie in de browser.
