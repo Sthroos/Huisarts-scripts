@@ -476,7 +476,7 @@
     #ph-tar-paneel .nb { color:#6b7280; font-size:12px; }
     #ph-tar-log { font:12px ui-monospace,monospace; background:#f8fafc; border:1px solid #e5e7eb; padding:8px;
       max-height:220px; overflow:auto; white-space:pre-wrap; }
-    #ph-tar-paneel input[type=number] { width:90px; }
+    #ph-tar-paneel input[data-vektis] { width:90px; text-align:right; }
   `;
 
   function el(tag, attrs = {}, ...kinderen) {
@@ -549,9 +549,10 @@
         el('p', { class: 'nb' }, 'Leeg laten = deze code niet bijwerken. Waarden worden per jaar en verzekeraar onthouden.'),
         el('table', {}, variabel.map(p => {
           const t = p.tarieven[verz];
-          const inp = el('input', { type: 'number', step: '0.01', min: '0', 'data-vektis': p.vektis });
-          if (t.max !== undefined) inp.max = String(t.max);
-          if (typeof opgeslagen[p.vektis] === 'number') inp.value = String(opgeslagen[p.vektis]);
+          // type="text": Promedico blokkeert backspace in velden die geen tekstveld zijn.
+          const inp = el('input', { type: 'text', inputmode: 'decimal', 'data-vektis': p.vektis });
+          if (t.max !== undefined) inp.dataset.max = String(t.max);
+          if (typeof opgeslagen[p.vektis] === 'number') inp.value = opgeslagen[p.vektis].toFixed(2).replace('.', ',');
           return el('tr', {}, el('td', {}, p.vektis), el('td', {}, p.omschrijving, el('div', { class: 'nb' }, t.hint)), el('td', {}, inp));
         })));
     }
@@ -571,10 +572,11 @@
       const verz = verzKeuze.value;
       const waarden = {};
       for (const inp of variabelBlok.querySelectorAll('input[data-vektis]')) {
-        if (inp.value === '') continue;
-        const n = Number(inp.value);
-        const max = inp.max === '' ? Infinity : Number(inp.max);
-        if (!Number.isFinite(n) || n < 0 || n > max) {
+        const tekst = inp.value.trim();
+        if (tekst === '') continue;
+        const n = /^\d+([.,]\d{1,2})?$/.test(tekst) ? Number(tekst.replace(',', '.')) : NaN;
+        const max = inp.dataset.max === undefined ? Infinity : Number(inp.dataset.max);
+        if (!Number.isFinite(n) || n > max) {
           inp.focus();
           throw new Error(`Ongeldig bedrag voor ${inp.dataset.vektis}`);
         }
