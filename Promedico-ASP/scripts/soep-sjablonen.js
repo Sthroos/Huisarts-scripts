@@ -243,7 +243,7 @@
         });
     }
 
-    // Insert text into O, E, or P field
+    // Insert text into S, O, E, or P field
     function insertText(fieldId, text) {
         const field = document.getElementById(fieldId);
         if (!field) {
@@ -251,7 +251,11 @@
             return;
         }
 
-        if (field.value.trim()) {
+        // S-veld eindigt op de initialen-prefix "AB: " (initialen-s-veld.js): tekst
+        // erachter zetten in plaats van op een nieuwe regel.
+        if (fieldId === 'contactForm.regelS' && /:\s*$/.test(field.value)) {
+            field.value = field.value.replace(/\s*$/, ' ') + text;
+        } else if (field.value.trim()) {
             field.value += '\n' + text;
         } else {
             field.value = text;
@@ -331,8 +335,26 @@
         }, 600);
     }
 
+    // Geslacht uit de patiëntbalk, zelfde bron als econsult-templates.js.
+    // Alleen een expliciete "/ Vrouw /" telt; onbekend geslacht => false.
+    function isPatientVrouw() {
+        for (const w of [window, window.parent, window.top]) {
+            try {
+                const bar = w.document.getElementById('PanelPatientDossierBarCore-lblPatientPersonalInfo');
+                if (bar) return /\/\s*Vrouw\s*\//.test(bar.textContent);
+            } catch(e) {}
+        }
+        return false;
+    }
+
     // Apply template
     function applyTemplate(template) {
+        if (template.S) {
+            const sTekst = (template.S_vrouw && isPatientVrouw())
+                ? template.S + ' ' + template.S_vrouw
+                : template.S;
+            insertText('contactForm.regelS', sTekst);
+        }
         if (template.O) {
             insertText('contactForm.regelO', template.O);
         }
