@@ -734,9 +734,9 @@
         // Labels zijn allemaal even breed (LW, rechts uitgelijnd) zodat invulvelden
         // exact boven elkaar staan per kolom.
         //
-        // Rij 1: Sat.(W)  RR-blok(2W)            Pols(W)
-        // Rij 2: Temp.(W) CRP(W)  AF(W)  Glucose + nuchter-vinkje
-        // Rij 3: Gewicht(W) Lengte(W) BMI
+        // Rij 1: AF(W)  Sat.(W)  Temp.(W)  CRP(W)
+        // Rij 2: RR-blok(2W)       Pols(W)
+        // Rij 3: Gewicht(W) Lengte(W) BMI  Glucose + nuchter-vinkje
         //
         // W  = totale celbreedte
         // LW = labelbreedte (vast, rechts uitgelijnd)
@@ -773,15 +773,21 @@ placeholder="dia" style="${inpStyle}" />
 </div>`;
 
 const rij1 = `<div style="${rowStyle}">
+${mkField({id:'ademfrequentie', label:'AF',    placeholder:'/min'})}
 ${mkField({id:'saturatie',      label:'Sat.',  placeholder:'%'})}
+${mkField({id:'temperatuur',    label:'Temp.', placeholder:'°C'})}
+${mkField({id:'crp',            label:'CRP',   placeholder:'mg/L'})}
+</div>`;
+
+const rij2 = `<div style="${rowStyle}">
 ${rrBlok}
 ${mkField({id:'pols',           label:'Pols',  placeholder:'/min'})}
 </div>`;
 
-const rij2 = `<div style="${rowStyle}">
-${mkField({id:'temperatuur', label:'Temp.', placeholder:'°C'})}
-${mkField({id:'crp',        label:'CRP',   placeholder:'mg/L'})}
-${mkField({id:'ademfrequentie', label:'AF', placeholder:'/min'})}
+const rij3 = `<div style="${rowStyle}">
+${mkField({id:'gewicht', label:'Gewicht', placeholder:'kg'})}
+${mkField({id:'lengte',  label:'Lengte',  placeholder:'cm'})}
+<span id="bmi-display" style="display:inline-block; min-width:72px; font-size:12px; font-weight:bold; margin-left:6px;"></span>
 <div style="display:inline-flex; align-items:center; gap:4px; flex-shrink:0;">
 <label for="measurement-glucose" style="${lblStyle}">Glucose:</label>
 <input type="text" id="measurement-glucose" data-measurement-id="glucose"
@@ -793,12 +799,6 @@ style="${inpStyle}" />
 nuchter
 </label>
 </div>
-</div>`;
-
-const rij3 = `<div style="${rowStyle}">
-${mkField({id:'gewicht', label:'Gewicht', placeholder:'kg'})}
-${mkField({id:'lengte',  label:'Lengte',  placeholder:'cm'})}
-<span id="bmi-display" style="font-size:12px; font-weight:bold; margin-left:6px;"></span>
 </div>`;
 
 const grid = rij1 + rij2 + rij3;
