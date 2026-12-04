@@ -18,6 +18,9 @@
         return null;
     }
 
+    const KLEUR_VEREIST = 'red';
+    const KLEUR_ALTERNATIEF = 'rgb(217, 119, 6)';  // oranje: telt mee als alternatief
+
     // Configuratie van de regels
     const targets = [
         {
@@ -61,6 +64,43 @@
             newText: "Hoe vaak kortademig in rust (CCQ1)<br>(CCQ of MRC telt voor variabele beloning 2027)",
             type: "always"
         },
+        // DM/CVRM variabele beloning 2027: bloeddruk mag ook ambulant of thuis gemeten zijn
+        {
+            search: "gemiddelde syst. bloeddruk (24-u meting)",
+            newText: "gemiddelde syst. bloeddruk (24-u meting) (telt ook mee 2027)",
+            type: "always",
+            kleur: KLEUR_ALTERNATIEF
+        },
+        {
+            search: "gemiddelde diast.bloeddruk (24-u meting)",
+            newText: "gemiddelde diast.bloeddruk (24-u meting) (telt ook mee 2027)",
+            type: "always",
+            kleur: KLEUR_ALTERNATIEF
+        },
+        {
+            search: "gem.syst. bloeddruk (5-7 dg thuismeting)",
+            newText: "gem.syst. bloeddruk (5-7 dg thuismeting) (telt ook mee 2027)",
+            type: "always",
+            kleur: KLEUR_ALTERNATIEF
+        },
+        {
+            search: "gem.diast.bloeddruk (5-7 dg thuismeting)",
+            newText: "gem.diast.bloeddruk (5-7 dg thuismeting) (telt ook mee 2027)",
+            type: "always",
+            kleur: KLEUR_ALTERNATIEF
+        },
+        {
+            search: "gemid. syst. bloeddruk (30 min.meting)",
+            newText: "gemid. syst. bloeddruk (30 min.meting) (telt ook mee 2027)",
+            type: "always",
+            kleur: KLEUR_ALTERNATIEF
+        },
+        {
+            search: "gemid. diast. bloeddruk (30 min.meting)",
+            newText: "gemid. diast. bloeddruk (30 min.meting) (telt ook mee 2027)",
+            type: "always",
+            kleur: KLEUR_ALTERNATIEF
+        },
         {
             // SPECIAAL: Alleen als leeftijd >= 75
             // <br> zorgt voor de nieuwe regel
@@ -101,10 +141,11 @@
                             cell.innerHTML = target.newText;
                         }
 
-                        // 2. Stijl aanpassen (Rood en Dikgedrukt)
-                        if (cell.style.color !== 'red') {
+                        // 2. Stijl aanpassen (rood of oranje, dikgedrukt)
+                        const kleur = target.kleur || KLEUR_VEREIST;
+                        if (cell.style.color !== kleur) {
                             cell.style.fontWeight = "bold";
-                            cell.style.color = "red";
+                            cell.style.color = kleur;
                         }
                     }
                 }
