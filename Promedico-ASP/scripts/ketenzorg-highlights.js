@@ -47,7 +47,18 @@
         },
         {
             search: "inhalatietechniek",
-            newText: "Inhalatietechniek (Vereist voor ketenzorg)<br>(Vergeet CCQ of MRC niet)",
+            newText: "Inhalatietechniek (Vereist voor ketenzorg)<br>(Inhalatiecheck telt voor variabele beloning 2027; vergeet CCQ of MRC niet)",
+            type: "always"
+        },
+        // COPD variabele beloning 2027: MRC en/of CCQ dit jaar afgenomen (≥70% van de patiënten)
+        {
+            search: "mate van dyspneu (mrc-schaal)",
+            newText: "Mate van dyspneu (MRC-schaal)<br>(MRC of CCQ telt voor variabele beloning 2027)",
+            type: "always"
+        },
+        {
+            search: "hoe vaak kortademig in rust (ccq1)",
+            newText: "Hoe vaak kortademig in rust (CCQ1)<br>(CCQ of MRC telt voor variabele beloning 2027)",
             type: "always"
         },
         {
