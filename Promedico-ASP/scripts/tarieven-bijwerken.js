@@ -123,6 +123,19 @@
     return { actie: 'toevoegen', reden: '', correcties };
   }
 
+  /**
+   * Als planCode, maar voor een code die net geactiveerd is: staat er al een CTG-rij
+   * voor het nieuwe jaar, dan geen Praktijk-rij toevoegen (die zou latere landelijke
+   * correcties overschrijven), ook als het CTG-bedrag afwijkt van de tarievenlijst.
+   */
+  function planGeactiveerdeCode(doel, rijen) {
+    const besluit = planCode(doel, rijen);
+    if (besluit.actie !== 'toevoegen') return besluit;
+    const doelVan = datumSleutel(doel.van);
+    if (!rijen.some(r => r.tariefVoor === 'CTG' && datumSleutel(r.van) === doelVan)) return besluit;
+    return { actie: besluit.correcties.length ? 'einddatum' : 'overslaan', reden: 'CTG-tarief aanwezig, alleen geactiveerd', correcties: besluit.correcties };
+  }
+
   /** Tarief voor één prestatie en verzekeraar, of null als die niet bijgewerkt wordt. */
   function doelBedrag(prestatie, verzekeraar, variabeleWaarden) {
     const t = prestatie.tarieven[verzekeraar];
@@ -407,10 +420,11 @@
 
   // ═══ Uitvoeren (schrijven) ═══════════════════════════════════════════════
 
-  async function voerCodeUit(lijst, vektis, bedrag, jaarData, log) {
+  async function voerCodeUit(lijst, vektis, bedrag, jaarData, log, geactiveerd) {
+    const plannen = geactiveerd ? planGeactiveerdeCode : planCode;
     let doc = await openCode(lijst, vektis);
     const rijen = leesTariefRijen(doc);
-    const besluit = planCode({ bedrag, van: jaarData.geldigVan }, rijen);
+    const besluit = plannen({ bedrag, van: jaarData.geldigVan }, rijen);
 
     if (besluit.actie === 'overslaan' || besluit.actie === 'conflict') {
       log(`${vektis}: ${besluit.actie} (${besluit.reden})`);
@@ -448,7 +462,7 @@
     doc = await navigeer(() => opslaan.click(), isDetailScherm, `opslaan ${vektis}`);
 
     // Controle na opslaan: het scherm moet nu de doelsituatie tonen.
-    const na = planCode({ bedrag, van: jaarData.geldigVan }, leesTariefRijen(doc));
+    const na = plannen({ bedrag, van: jaarData.geldigVan }, leesTariefRijen(doc));
     if (na.actie !== 'overslaan') {
       throw new Error(`${vektis}: na opslaan niet correct (${na.actie} ${na.reden}). Controleer dit scherm.`);
     }
@@ -467,14 +481,14 @@
       if (activeren.length) {
         log(`Activeren in ${lijst.link}: ${activeren.map(r => r.prestatie.vektis).join(', ')}`);
         await zetActief(lijst, activeren.map(r => r.prestatie.vektis), true);
-        activeren.forEach(r => teDoen.push({ lijst, vektis: r.prestatie.vektis, bedrag: r.bedrag }));
+        activeren.forEach(r => teDoen.push({ lijst, vektis: r.prestatie.vektis, bedrag: r.bedrag, geactiveerd: true }));
       }
     }
 
     const telling = { toevoegen: 0, einddatum: 0, overslaan: 0, conflict: 0 };
     for (const t of teDoen) {
       controleerStop();
-      telling[await voerCodeUit(t.lijst, t.vektis, t.bedrag, jaarData, log)]++;
+      telling[await voerCodeUit(t.lijst, t.vektis, t.bedrag, jaarData, log, t.geactiveerd === true)]++;
     }
 
     for (const lijst of LIJSTEN) {
@@ -640,10 +654,11 @@
   function toonPlan(paneel, plan, data) {
     const label = { toevoegen: 'Toevoegen', einddatum: 'Einddatum corrigeren', overslaan: 'Al goed', conflict: 'Conflict — handmatig' };
     const actieRegels = plan.regels.filter(r => r.actie !== 'overslaan');
-    const activeren = new Set(plan.inactief.filter(r => r.standaardAan).map(r => r.prestatie.vektis));
     // Activeren/deactiveren werkt in Promedico direct (geen ingangsdatum). Een voorganger
     // pas uitzetten vanaf de ingangsdatum, anders kan hij de rest van het oude jaar niet meer.
     const ingegaan = sleutelVanDatum(new Date()) >= datumSleutel(data.geldigVan);
+    // Opvolger en voorganger wisselen tegelijk, op of na de ingangsdatum.
+    const activeren = new Set(plan.inactief.filter(r => r.standaardAan && ingegaan).map(r => r.prestatie.vektis));
     const deactiveren = new Set(plan.overigActief.filter(r => r.vervangenDoor && ingegaan).map(r => r.vektis));
     // Codes met alleen een CTG-rij krijgen hun tarief van Promedico (landelijk); een
     // Praktijk-rij zou een latere NZa-correctie overschrijven. Daarom standaard uit.
@@ -678,10 +693,14 @@
 
     if (plan.inactief.length) {
       nodes.push(el('h4', {}, 'Niet actief in Promedico — activeren en bijwerken?'),
+        el('p', { class: 'nb' }, 'Activeren werkt direct. Heeft de code al een CTG-tarief vanaf ' + data.geldigVan +
+          ', dan wordt hij alleen geactiveerd (geen Praktijk-rij). Opvolgers van een actieve code staan vanaf ' +
+          data.geldigVan + ' standaard aan.'),
         el('table', {}, plan.inactief.map(r => el('tr', {},
-          el('td', {}, vinkje(activeren, r.prestatie.vektis, r.standaardAan)),
+          el('td', {}, vinkje(activeren, r.prestatie.vektis, activeren.has(r.prestatie.vektis))),
           el('td', {}, r.prestatie.vektis), el('td', {}, r.prestatie.omschrijving,
-            r.prestatie.vervangt ? el('div', { class: 'nb' }, 'Vervangt ' + r.prestatie.vervangt.join(', ')) : ''),
+            r.prestatie.vervangt ? el('div', { class: 'nb' }, 'Vervangt ' + r.prestatie.vervangt.join(', ') +
+              (r.standaardAan && !ingegaan ? ` — pas activeren vanaf ${data.geldigVan}` : '')) : ''),
           el('td', {}, euro(r.bedrag))))));
     }
     if (plan.overigActief.length) {
