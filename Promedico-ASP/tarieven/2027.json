@@ -421,7 +421,10 @@
       "vektis": "12701",
       "omschrijving": "Uitstrijkje",
       "tarieven": {
-        "vgz": 19.15
+        "zk": 19.15,
+        "menzis": 19.15,
+        "vgz": 19.15,
+        "cz": 19.15
       }
     },
     {
