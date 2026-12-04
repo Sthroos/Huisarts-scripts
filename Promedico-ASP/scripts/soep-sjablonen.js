@@ -128,8 +128,45 @@
         },
         'Klachten': {
             submenu: {
+                'Hoesten': {
+                    S: 'Sinds … dagen hoesten. Geen koorts, geen dyspnoe, geen hemoptoe of pijn bij zuchten. Conditie gb, gewicht stabiel. Geen reflux. Geen pob of palpitaties. Hv: …',
+                    O: [
+                        'niet ziek',
+                        'cor s1s2s-',
+                        'pulm bdz VAG bg-'
+                    ].join('\n'),
+                    E: 'BLWI',
+                    P: 'Uitleg, exp, vangnet bij >6wk klachten of koorts/dyspnoe',
+                    icpc: 'R74'
+                },
                 'Koorts kind': {
-                    P: 'Koorts bij kind, geen alarmsignalen. Uitleg gegeven: blijven drinken, dunne kleding, paracetamol alleen bij pijn. Thuisarts.nl meegegeven. Terugkomen bij alarmsignalen of >5 dagen koorts.'
+                    S: 'Sinds … dagen koorts. Hoest en is verkouden. Drinkt goed, plast goed, ontlasting gb. Niet hangerig of suf. Hv: …',
+                    O: [
+                        'niet ziek, helder en alert',
+                        'A vrij, natte slijmvliezen',
+                        'B symm VAG, bg-, geen verhoogde ademarbeid',
+                        'C CR2s, cor s1s2s-, abd P+ soepel',
+                        'D alert, PEARLL, niet nekstijf',
+                        'E huid gb',
+                        'ADS erytheem, geen OMA',
+                        'Keel rustig'
+                    ].join('\n'),
+                    E: 'Koorts WD virale BLWI',
+                    P: 'Uitleg, exp, Thuisarts.nl meegegeven, vangnet bij >5d koorts of zieker of suf',
+                    icpc: 'A03'
+                },
+                'Keelpijn (niet ernstig)': {
+                    S: 'Sinds … dagen keelpijn. Eten en drinken gaan goed. Geen koorts. Geen hoest of dyspnoe, geen reflux. Kan mond goed openen. Geen oorpijn. Hv: …',
+                    O: [
+                        'niet ziek',
+                        'cor s1s2s-',
+                        'pulm bdz VAG bg-',
+                        'Keel wat erytheem, tonsillen gb, uvula midline, geen trismus',
+                        'HH enige lymfadenopathie'
+                    ].join('\n'),
+                    E: 'Faryngotonsillitis, niet ernstig',
+                    P: 'Uitleg, exp, vangnet bij >7-10d koorts of zieker',
+                    icpc: 'R74'
                 },
                 'Keelpijn waarvoor AB': {
                     O: 'Keelonderzoek: erytheem, exsudaat, pijnlijke cervicale lymfeklieren.',
@@ -139,9 +176,73 @@
                     O: 'Enkel: zwelling, drukpijn, geen botpijn Ottawa-criteria, geen crepitaties. Röntgenfoto niet geïndiceerd.',
                     P: 'Verstuikte enkel, Ottawa-criteria negatief. RICE-advies gegeven (rust, ijs, compressie, elevatie), drukverband geadviseerd. Paracetamol/NSAID bij pijn. Terugkomen bij uitblijven verbetering.'
                 },
-                'Rugpijn': {
-                    O: 'Rug: geen rode vlaggen, geen neurologische uitval, geen pijn bij palpatie wervelkolom.',
-                    P: 'Lage rugpijn, geen rode vlaggen. Bewegingsadvies gegeven, thuisarts.nl meegegeven. NSAID voorgeschreven. Terugkomen bij neurologische uitval of geen verbetering binnen 4 weken.'
+                'Pijn knie': {
+                    S: 'Sinds … weken pijn knie …. Geen trauma. Geen instabiliteit of slotklachten, geen stijfheid >30min. Na beweging toename pijn. Nog geen fysio gehad. Hv: …',
+                    O: [
+                        'Knie …',
+                        'Insp gb',
+                        'Beweging FROM zonder pijn',
+                        'Enige pijn diffuus opwekbaar, geen evident PM',
+                        'Lachman -, stabiele banden',
+                        'Nv globaal intact'
+                    ].join('\n'),
+                    E: 'Pijn knie WD patellofemoraal dd gonartrose',
+                    P: 'Uitleg, advies FT en zn retour na 6-8wk of bij besproken alarmen',
+                    icpc: 'L15'
+                },
+                'Vermoeidheid': {
+                    S: 'Erg moe sinds … weken. Slaapt goed. Geen hoest of dyspnoe, conditie gb, gewicht stabiel, geen nachtzweten. Ontlasting dagelijks zonder bloed. Mictie gb. Hv: …',
+                    S_vrouw: 'Menses: …',
+                    O: [
+                        'niet ziek',
+                        'cor s1s2s-',
+                        'pulm bdz VAG bg-',
+                        'abd NP WT geen drukpijn, palpatoir geen hepatomegalie',
+                        'HH geen lymfadenopathie'
+                    ].join('\n'),
+                    E: 'Moe dd functioneel dd onderliggend',
+                    P: 'Lab, zelf bellen voor uitslag, indien gb richten op stressoren thuis/werk, vangnet',
+                    icpc: 'A04'
+                },
+                'Buikpijn': {
+                    S: 'Sinds … weken buikpijn. Komt en gaat, vooral na eten last. Opgeblazen gevoel +, geen reflux. Ontlasting wisselend, soms obstipatie en soms dunnere ontlasting. Geen bloed. Mictie gb. FA: IBD-, coeliakie-. Hv: …',
+                    S_vrouw: 'Geen toename klachten rondom menstruatie.',
+                    O: [
+                        'niet ziek',
+                        'cor s1s2s-',
+                        'pulm bdz VAG bg-',
+                        'abd NP WT geen drukpijn, palpatoir geen hepatomegalie',
+                        'HH geen lymfadenopathie'
+                    ].join('\n'),
+                    E: 'Buikpijn WD PDS dd obstipatie',
+                    P: 'Uitleg, gut-brain axis, psyllium op proef, retour na 6-8wk of bij besproken alarmen',
+                    icpc: 'D93'
+                },
+                'Rugpijn zonder uitstraling': {
+                    S: 'Sinds … weken rugpijn. Vooral onderrug, geen uitstraling naar de benen. Toename na lang zitten of lang lopen. Geen toename bij drukverhogende momenten. Kracht en gevoel in benen is goed. Ontlasting/mictie gb. Gewicht stabiel. Geen trauma. Geen pijnstilling gehad, geen fysio gehad. Hv: …',
+                    O: [
+                        'Looppatroon gb',
+                        'LWK geen drukpijn, SI gevoelig …, herkenbare pijn',
+                        'Lasegue bdz-',
+                        'KPR/APR bdz symmetrisch opzegbaar, VZR bdz plantair, sensibiliteit globaal ongestoord',
+                        'ADP/ATP +/+'
+                    ].join('\n'),
+                    E: 'Lumbago WD tendomyogeen dd spondylose',
+                    P: 'Uitleg, fysio en zn retour na 6-8wk of bij besproken alarmen',
+                    icpc: 'L03'
+                },
+                'Rugpijn met uitstraling': {
+                    S: 'Sinds … weken rugpijn. Vooral onderrug met uitstraling in been …. Toename na lang zitten of lang lopen. Geen toename bij drukverhogende momenten. Kracht en gevoel in benen is goed. Ontlasting/mictie gb. Gewicht stabiel. Geen trauma. Geen pijnstilling gehad, geen fysio gehad. Hv: …',
+                    O: [
+                        'Looppatroon gb',
+                        'LWK geen drukpijn, SI gevoelig …, herkenbare pijn',
+                        'Lasegue bdz-',
+                        'KPR/APR bdz symmetrisch opzegbaar, VZR bdz plantair, sensibiliteit globaal ongestoord',
+                        'ADP/ATP +/+'
+                    ].join('\n'),
+                    E: 'Lumbago WD tendomyogeen dd spondylose',
+                    P: 'Uitleg, fysio en zn retour na 6-8wk of bij besproken alarmen',
+                    icpc: 'L86'
                 },
                 'Tekenbeet': {
                     O: 'Tekenbeet. Teek >24 uur vastgezeten.',
@@ -243,7 +344,7 @@
         });
     }
 
-    // Insert text into O, E, or P field
+    // Insert text into S, O, E, or P field
     function insertText(fieldId, text) {
         const field = document.getElementById(fieldId);
         if (!field) {
@@ -251,7 +352,11 @@
             return;
         }
 
-        if (field.value.trim()) {
+        // S-veld eindigt op de initialen-prefix "AB: " (initialen-s-veld.js): tekst
+        // erachter zetten in plaats van op een nieuwe regel.
+        if (fieldId === 'contactForm.regelS' && /:\s*$/.test(field.value)) {
+            field.value = field.value.replace(/\s*$/, ' ') + text;
+        } else if (field.value.trim()) {
             field.value += '\n' + text;
         } else {
             field.value = text;
@@ -331,8 +436,26 @@
         }, 600);
     }
 
+    // Geslacht uit de patiëntbalk, zelfde bron als econsult-templates.js.
+    // Alleen een expliciete "/ Vrouw /" telt; onbekend geslacht => false.
+    function isPatientVrouw() {
+        for (const w of [window, window.parent, window.top]) {
+            try {
+                const bar = w.document.getElementById('PanelPatientDossierBarCore-lblPatientPersonalInfo');
+                if (bar) return /\/\s*Vrouw\s*\//.test(bar.textContent);
+            } catch(e) {}
+        }
+        return false;
+    }
+
     // Apply template
     function applyTemplate(template) {
+        if (template.S) {
+            const sTekst = (template.S_vrouw && isPatientVrouw())
+                ? template.S + ' ' + template.S_vrouw
+                : template.S;
+            insertText('contactForm.regelS', sTekst);
+        }
         if (template.O) {
             insertText('contactForm.regelO', template.O);
         }

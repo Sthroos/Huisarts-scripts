@@ -88,9 +88,12 @@ afwijkingen onderaan.
 - [ ] Dagelijkse ID-validatie draait bij eerste meting van de dag
 - [ ] **Lengte in cm ingevoerd → als meters opgeslagen in Promedico** (cm/m-fix)
 - [ ] Mismatch-scenario: veld grijst uit met waarschuwing (test evt. met tijdelijk fout ID)
+- [ ] AF ingevuld → opgeslagen als ADFR en 'AF n/min' in O-veld
 
 ## soepSjablonen — SOEP Sjablonen
 - [ ] Sjabloon vult juiste SOEP-velden
+- [ ] Klachten-sjabloon: S komt direct achter initialen ('AB: …'), ICPC wordt gezet, E-tekst blijft staan
+- [ ] Vermoeidheid/Buikpijn: menstruatieregel wel bij vrouw, niet bij man
 
 ## tarievenBijwerken — Tarieven bijwerken
 - [ ] Knop verschijnt op Onderhoud > Tarieven

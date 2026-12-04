@@ -36,6 +36,7 @@
  'pols':             '11864',
  'temperatuur':      '11356',
  'saturatie':        '12649',
+ 'ademfrequentie':   '11588',
  'crp':            '653256968453140',
  'glucose_nn':     '653256968453091',
  'glucose_nuchter':'653256968453090'
@@ -50,6 +51,7 @@
         { id: 'onderdruk',       label: 'RR Diastolisch',   unit: 'mmHg',  placeholder: 'mmHg',  min: 20,  max: 200,  decimals: 0 },
         { id: 'pols',            label: 'Pols',             unit: '/min',  placeholder: '/min',  min: 20,  max: 300,  decimals: 0 },
         { id: 'saturatie',       label: 'Saturatie',        unit: '%',     placeholder: '%',     min: 50,  max: 100,  decimals: 0 },
+        { id: 'ademfrequentie',  label: 'Ademfrequentie',   unit: '/min',  placeholder: '/min',  min: 5,   max: 100,  decimals: 0 },
         { id: 'temperatuur',     label: 'Temperatuur',      unit: '°C',    placeholder: '°C',    min: 30,  max: 45,   decimals: 1 },
         { id: 'crp',     label: 'CRP',     unit: 'mg/L',   placeholder: 'mg/L',   min: 0, max: 500, decimals: 1 },
         { id: 'glucose', label: 'Glucose', unit: 'mmol/L', placeholder: 'mmol/L', min: 1, max: 40,  decimals: 1 }
@@ -151,6 +153,7 @@
  'pols':             'pols',
  'temperatuur':      'temperatuur',
  'saturatie':        'saturatie',
+ 'ademfrequentie':   'ademhalingsfrequentie',
  'crp':              'CRP',
  'glucose_nuchter':  'glucose nuchter',
  'glucose_nn':       'glucose',
@@ -167,6 +170,7 @@
  'pols':             'pols',
  'temperatuur':      'temperatuur',
  'saturatie':        'saturatie',
+ 'ademfrequentie':   'ademhalingsfrequentie',
  'crp':              'crp',
  'glucose_nuchter':  'glucose nuchter',
  'glucose_nn':       'glucose niet nuchter',  // zonder koppelteken, zoals Promedico het schrijft
@@ -328,6 +332,7 @@
  'pols':        'measurement-pols',
  'temperatuur': 'measurement-temperatuur',
  'saturatie':   'measurement-saturatie',
+ 'ademfrequentie': 'measurement-ademfrequentie',
  'crp':         'measurement-crp',
         };
 
@@ -573,6 +578,7 @@
             const pols = submittedItems.find(i => i.id === 'pols');
             const temp = submittedItems.find(i => i.id === 'temperatuur');
             const sat = submittedItems.find(i => i.id === 'saturatie');
+            const af = submittedItems.find(i => i.id === 'ademfrequentie');
             const bmi = calcBMI(g?.value, l?.value);
 
             const crp    = submittedItems.find(i => i.id === 'crp');
@@ -588,6 +594,7 @@
             else if (onder) parts.push(`RR -/${onder.value}`);
             if (pols) parts.push(`pols ${pols.value}`);
             if (sat) parts.push(`sat ${sat.value}%`);
+            if (af) parts.push(`AF ${af.value}/min`);
             if (temp) parts.push(`temp ${temp.value.replace('.', ',')}°C`);
             if (crp)   parts.push(`CRP ${crp.value.replace('.', ',')} mg/L`);
             if (glucN)  parts.push(`glucose nuchter ${glucN.value.replace('.', ',')} mmol/L`);
@@ -728,7 +735,7 @@
         // exact boven elkaar staan per kolom.
         //
         // Rij 1: Sat.(W)  RR-blok(2W)            Pols(W)
-        // Rij 2: Temp.(W) CRP(W)  Gluc.nuchter(W) Gluc.n.-nuchter(W)
+        // Rij 2: Temp.(W) CRP(W)  AF(W)  Glucose + nuchter-vinkje
         // Rij 3: Gewicht(W) Lengte(W) BMI
         //
         // W  = totale celbreedte
@@ -774,7 +781,7 @@ ${mkField({id:'pols',           label:'Pols',  placeholder:'/min'})}
 const rij2 = `<div style="${rowStyle}">
 ${mkField({id:'temperatuur', label:'Temp.', placeholder:'°C'})}
 ${mkField({id:'crp',        label:'CRP',   placeholder:'mg/L'})}
-<div style="width:${W}px; flex-shrink:0;"></div>
+${mkField({id:'ademfrequentie', label:'AF', placeholder:'/min'})}
 <div style="display:inline-flex; align-items:center; gap:4px; flex-shrink:0;">
 <label for="measurement-glucose" style="${lblStyle}">Glucose:</label>
 <input type="text" id="measurement-glucose" data-measurement-id="glucose"
