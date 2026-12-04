@@ -637,6 +637,8 @@ Zet de Praktijk-tarieven over naar het nieuwe jaar, op basis van het meegeleverd
 - Codes uit het tarievenbestand die niet actief zijn, kun je laten activeren. Alleen vervangende codes (bijv. 13053/13054 voor het behandelwensgesprek) staan standaard aan.
 - Actieve codes die niet in het tarievenbestand staan, kun je laten deactiveren. Standaard staat niets aangevinkt.
 
+**Vervangen codes (bijv. 31244/31242 → 13053/13054):** de nieuwe code staat bij *activeren* standaard aan. De oude code staat bij *deactiveren* pas vanaf de ingangsdatum (01-01) standaard aangevinkt; activeren en deactiveren werken in Promedico direct. Draai de module dus in december voor de tarieven en de nieuwe codes, en op of na 1 januari nog een keer om de oude codes uit te zetten.
+
 **Planning:** draai de module vóór de eerste declaratie van het nieuwe jaar. Controleer in de tweede helft van december met een tweede proefrun of Promedico de CTG-rijen en nieuwe landelijke codes heeft klaargezet.
 
 **Nieuw jaar toevoegen (ontwikkelaar):**

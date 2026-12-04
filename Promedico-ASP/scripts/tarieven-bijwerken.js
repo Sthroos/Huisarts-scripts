@@ -77,6 +77,11 @@
     return m ? Number(m[3] + m[2] + m[1]) : null;
   }
 
+  /** Datumsleutel (jjjjmmdd) van een Date, voor vergelijking met datumSleutel(). */
+  function sleutelVanDatum(d) {
+    return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
+  }
+
   function gelijkBedrag(a, b) {
     return a !== null && b !== null && Math.round(a * 100) === Math.round(b * 100);
   }
@@ -384,9 +389,18 @@
       });
     }
 
+    // Voorganger -> opvolger, alleen als de opvolger in Promedico bestaat en bijgewerkt wordt.
+    const vervangenDoor = new Map();
+    for (const p of jaarData.prestaties) {
+      if (!p.vervangt || !status[p.vektis] || doelBedrag(p, verzekeraar, variabeleWaarden) === null) continue;
+      p.vervangt.forEach(c => vervangenDoor.set(c, p.vektis));
+    }
+
     Object.entries(status)
       .filter(([vektis, s]) => s.actief && !inJson.has(vektis))
-      .forEach(([vektis, s]) => plan.overigActief.push({ vektis, lijst: s.lijst, omschrijving: s.omschrijving }));
+      .forEach(([vektis, s]) => plan.overigActief.push({
+        vektis, lijst: s.lijst, omschrijving: s.omschrijving, vervangenDoor: vervangenDoor.get(vektis) || null
+      }));
 
     return plan;
   }
@@ -627,7 +641,10 @@
     const label = { toevoegen: 'Toevoegen', einddatum: 'Einddatum corrigeren', overslaan: 'Al goed', conflict: 'Conflict — handmatig' };
     const actieRegels = plan.regels.filter(r => r.actie !== 'overslaan');
     const activeren = new Set(plan.inactief.filter(r => r.standaardAan).map(r => r.prestatie.vektis));
-    const deactiveren = new Set();
+    // Activeren/deactiveren werkt in Promedico direct (geen ingangsdatum). Een voorganger
+    // pas uitzetten vanaf de ingangsdatum, anders kan hij de rest van het oude jaar niet meer.
+    const ingegaan = sleutelVanDatum(new Date()) >= datumSleutel(data.geldigVan);
+    const deactiveren = new Set(plan.overigActief.filter(r => r.vervangenDoor && ingegaan).map(r => r.vektis));
     // Codes met alleen een CTG-rij krijgen hun tarief van Promedico (landelijk); een
     // Praktijk-rij zou een latere NZa-correctie overschrijven. Daarom standaard uit.
     const heeftPraktijk = r => r.rijen.some(x => x.tariefVoor === 'Praktijk');
@@ -669,9 +686,13 @@
     }
     if (plan.overigActief.length) {
       nodes.push(el('h4', {}, 'Actief in Promedico, niet in de tarievenlijst — deactiveren?'),
-        el('p', { class: 'nb' }, 'Standaard uit. Alleen aanvinken als de praktijk deze code zeker niet meer declareert.'),
+        el('p', { class: 'nb' }, 'Standaard uit, behalve vervangen codes vanaf ' + data.geldigVan + '. ' +
+          'Deactiveren werkt direct: zet een vervangen code pas uit als het nieuwe jaar begonnen is.'),
         el('table', {}, plan.overigActief.map(r => el('tr', {},
-          el('td', {}, vinkje(deactiveren, r.vektis, false)), el('td', {}, r.vektis), el('td', {}, r.omschrijving)))));
+          el('td', {}, vinkje(deactiveren, r.vektis, deactiveren.has(r.vektis))), el('td', {}, r.vektis),
+          el('td', {}, r.omschrijving, r.vervangenDoor
+            ? el('div', { class: 'nb' }, `Vervangen door ${r.vervangenDoor}` + (ingegaan ? '' : ` — pas uitzetten vanaf ${data.geldigVan}`))
+            : '')))));
     }
     if (plan.nietGevonden.length) {
       nodes.push(el('h4', {}, 'Niet gevonden in Promedico'),
