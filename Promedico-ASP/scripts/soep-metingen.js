@@ -751,46 +751,49 @@ const lblStyle  = `font-size:12px; color:#333; width:${LW}px; text-align:right; 
 const inpStyle  = `width:${IW}px; padding:3px 4px; border:1px solid #ccc; border-radius:3px; font-size:13px; box-sizing:border-box; flex-shrink:0;`;
 const valStyle  = 'font-size:12px; width:14px; flex-shrink:0; color:#666;';
 
+// Uitleg bij afkortingen; verschijnt als native tooltip (title) bij hover.
+// Zo is bijv. AF niet te verwarren met atriumfibrilleren.
 function mkField(m) {
     return `<div style="${cellStyle}">
-    <label for="measurement-${m.id}" style="${lblStyle}">${m.label}:</label>
+    <label for="measurement-${m.id}" style="${lblStyle} cursor:help;" title="${m.uitleg}">${m.label}:</label>
     <input type="text" id="measurement-${m.id}" data-measurement-id="${m.id}"
-    placeholder="${m.placeholder}" style="${inpStyle}" />
+    placeholder="${m.placeholder}" title="${m.uitleg}" style="${inpStyle}" />
     <span id="validation-${m.id}" style="${valStyle}"></span>
     </div>`;
 }
 
 // RR-blok: breedte = 2*W, label even breed als andere labels zodat kolom 1 uitlijnt
 const rrBlok = `<div style="display:inline-flex; align-items:center; gap:4px; width:${W*2}px; flex-shrink:0;">
-<label style="${lblStyle}">RR:</label>
+<label style="${lblStyle} cursor:help;" title="Bloeddruk (Riva-Rocci), systolisch / diastolisch in mmHg">RR:</label>
 <input type="text" id="measurement-bovendruk" data-measurement-id="bovendruk"
-placeholder="sys" style="${inpStyle}" />
+placeholder="sys" title="Systolische bloeddruk (mmHg)" style="${inpStyle}" />
 <span style="font-size:13px; color:#888; flex-shrink:0;">/</span>
 <input type="text" id="measurement-onderdruk" data-measurement-id="onderdruk"
-placeholder="dia" style="${inpStyle}" />
+placeholder="dia" title="Diastolische bloeddruk (mmHg)" style="${inpStyle}" />
 <span style="font-size:11px; color:#aaa; flex-shrink:0; margin-left:2px;">mmHg</span>
 <span id="validation-rr" style="${valStyle}"></span>
 </div>`;
 
 const rij1 = `<div style="${rowStyle}">
-${mkField({id:'ademfrequentie', label:'AF',    placeholder:'/min'})}
-${mkField({id:'saturatie',      label:'Sat.',  placeholder:'%'})}
-${mkField({id:'temperatuur',    label:'Temp.', placeholder:'°C'})}
-${mkField({id:'crp',            label:'CRP',   placeholder:'mg/L'})}
+${mkField({id:'ademfrequentie', label:'AF',    placeholder:'/min', uitleg:'Ademhalingsfrequentie (per minuut)'})}
+${mkField({id:'saturatie',      label:'Sat.',  placeholder:'%',    uitleg:'Zuurstofsaturatie (%)'})}
+${mkField({id:'temperatuur',    label:'Temp.', placeholder:'°C',   uitleg:'Lichaamstemperatuur (°C)'})}
+${mkField({id:'crp',            label:'CRP',   placeholder:'mg/L', uitleg:'C-reactief proteïne (mg/L)'})}
 </div>`;
 
 const rij2 = `<div style="${rowStyle}">
 ${rrBlok}
-${mkField({id:'pols',           label:'Pols',  placeholder:'/min'})}
+${mkField({id:'pols',           label:'Pols',  placeholder:'/min', uitleg:'Polsfrequentie (per minuut)'})}
 </div>`;
 
 const rij3 = `<div style="${rowStyle}">
-${mkField({id:'gewicht', label:'Gewicht', placeholder:'kg'})}
-${mkField({id:'lengte',  label:'Lengte',  placeholder:'cm'})}
-<span id="bmi-display" style="display:inline-block; min-width:72px; font-size:12px; font-weight:bold; margin-left:6px;"></span>
+${mkField({id:'gewicht', label:'Gew.',    placeholder:'kg', uitleg:'Lichaamsgewicht (kg)'})}
+${mkField({id:'lengte',  label:'Lgt.',    placeholder:'cm', uitleg:'Lichaamslengte (cm)'})}
+<span id="bmi-display" title="Body Mass Index (kg/m²), berekend uit gewicht en lengte" style="cursor:help; display:inline-block; min-width:72px; font-size:12px; font-weight:bold; margin-left:6px;"></span>
 <div style="display:inline-flex; align-items:center; gap:4px; flex-shrink:0;">
-<label for="measurement-glucose" style="${lblStyle}">Glucose:</label>
+<label for="measurement-glucose" style="${lblStyle} cursor:help;" title="Glucose (mmol/L); vink nuchter aan bij een nuchtere meting">Gluc.:</label>
 <input type="text" id="measurement-glucose" data-measurement-id="glucose"
+title="Glucose (mmol/L)"
 placeholder="mmol/L"
 style="${inpStyle}" />
 <span id="validation-glucose" style="${valStyle}"></span>
