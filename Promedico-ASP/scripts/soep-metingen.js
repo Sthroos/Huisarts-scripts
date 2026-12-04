@@ -80,7 +80,7 @@
         const bmiEl = panel ? panel.querySelector('#bmi-display') : document.getElementById('bmi-display');
         if (!bmiEl) return;
         if (bmi !== null) {
-            bmiEl.textContent = `BMI: ${bmi}`;
+            bmiEl.textContent = String(bmi);
             bmiEl.style.color = bmi < 18.5 || bmi >= 30 ? '#dc3545' : bmi >= 25 ? '#fd7e14' : '#28a745';
         } else {
             bmiEl.textContent = '';
@@ -736,7 +736,7 @@
         //
         // Rij 1: AF(W)  Sat.(W)  Temp.(W)  CRP(W)
         // Rij 2: RR-blok(2W)       Pols(W)
-        // Rij 3: Gewicht(W) Lengte(W) BMI  Glucose + nuchter-vinkje
+        // Rij 3: Gew.(W)  Lgt.(W)  BMI(W)  Gluc.(W) + nuchter-vinkje
         //
         // W  = totale celbreedte
         // LW = labelbreedte (vast, rechts uitgelijnd)
@@ -789,7 +789,10 @@ ${mkField({id:'pols',           label:'Pols',  placeholder:'/min', uitleg:'Polsf
 const rij3 = `<div style="${rowStyle}">
 ${mkField({id:'gewicht', label:'Gew.',    placeholder:'kg', uitleg:'Lichaamsgewicht (kg)'})}
 ${mkField({id:'lengte',  label:'Lgt.',    placeholder:'cm', uitleg:'Lichaamslengte (cm)'})}
-<span id="bmi-display" title="Body Mass Index (kg/m²), berekend uit gewicht en lengte" style="cursor:help; display:inline-block; min-width:72px; font-size:12px; font-weight:bold; margin-left:6px;"></span>
+<div style="${cellStyle}" title="Body Mass Index (kg/m²), berekend uit gewicht en lengte">
+<span style="${lblStyle} cursor:help;">BMI:</span>
+<span id="bmi-display" style="width:${IW}px; font-size:13px; font-weight:bold; flex-shrink:0;"></span>
+</div>
 <div style="display:inline-flex; align-items:center; gap:4px; flex-shrink:0;">
 <label for="measurement-glucose" style="${lblStyle} cursor:help;" title="Glucose (mmol/L); vink nuchter aan bij een nuchtere meting">Gluc.:</label>
 <input type="text" id="measurement-glucose" data-measurement-id="glucose"
