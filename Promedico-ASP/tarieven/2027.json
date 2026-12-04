@@ -421,7 +421,10 @@
       "vektis": "12701",
       "omschrijving": "Uitstrijkje",
       "tarieven": {
-        "vgz": 19.15
+        "zk": 19.15,
+        "menzis": 19.15,
+        "vgz": 19.15,
+        "cz": 19.15
       }
     },
     {
@@ -855,7 +858,7 @@
     },
     {
       "vektis": "13043",
-      "omschrijving": "Gestructureerde huisartsenzorg in verzorgingshuis",
+      "omschrijving": "Gestructureerde huisartsenzorg in geclusterde woonvorm binnen de Wlz",
       "tarieven": {
         "zk": 75.39,
         "menzis": {
