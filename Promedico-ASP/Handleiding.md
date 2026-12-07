@@ -639,6 +639,8 @@ Zet de Praktijk-tarieven over naar het nieuwe jaar, op basis van het meegeleverd
 
 **Vervangen codes (bijv. 31244/31242 → 13053/13054):** activeren en deactiveren werken in Promedico direct. Daarom staan de nieuwe code (bij *activeren*) en de oude code (bij *deactiveren*) pas vanaf de ingangsdatum (01-01) standaard aangevinkt. Draai de module in december voor de tarieven en op of na 1 januari nog een keer voor de wissel. Heeft een nieuwe code dan al een CTG-tarief, dan wordt hij alleen geactiveerd, zonder Praktijk-rij.
 
+**Eigen verrichtingen:** verrichtingen met memo `VALRI` (valrisicobeoordeling als 0-tariefverrichting met Vektis 12011, Huisartsen Eemland) slaat de module over; die blijven ongewijzigd. Heb je een andere eigen verrichting met dezelfde Vektiscode als een landelijke code, dan stopt de proefrun met een melding over dubbele rijen; geef dan de memo door.
+
 **Planning:** draai de module vóór de eerste declaratie van het nieuwe jaar. Controleer in de tweede helft van december met een tweede proefrun of Promedico de CTG-rijen en nieuwe landelijke codes heeft klaargezet.
 
 **Nieuw jaar toevoegen (ontwikkelaar):**

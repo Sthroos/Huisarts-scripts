@@ -271,6 +271,16 @@
   }
 
   /** Vektis-code van een lijstrij: de laatste cel met 4-5 cijfers (na Mnem, vóór Niveau). */
+  // Eigen verrichtingen met een landelijke Vektiscode, herkend aan hun memo. Huisartsen
+  // Eemland laat valrisicobeoordeling registreren als eigen 0-tariefverrichting met
+  // Vektis 12011 en memo VALRI (declaratie via de regio). Zonder uitsluiting staan er twee
+  // rijen 12011 in de lijst en stopt de proefrun; het 0-tarief mag ook niet bijgewerkt worden.
+  const EIGEN_MEMOS = new Set(['VALRI']);
+
+  function isEigenVerrichting(rij) {
+    return [...rij.querySelectorAll('td')].some(td => EIGEN_MEMOS.has(td.textContent.trim().toUpperCase()));
+  }
+
   function vektisVanRij(rij) {
     const cellen = [...rij.querySelectorAll('td')].map(td => td.textContent.trim());
     const codes = cellen.filter(t => /^\d{4,5}$/.test(t));
@@ -281,7 +291,7 @@
     const codes = new Map();
     doc.querySelectorAll(SEL.lijstRij).forEach(rij => {
       const vektis = vektisVanRij(rij);
-      if (!vektis) return;
+      if (!vektis || isEigenVerrichting(rij)) return;
       const oms = [...rij.querySelectorAll('td')].map(td => td.textContent.trim()).find(t => t.length > 6 && !/^\d+$/.test(t)) || '';
       codes.set(vektis, oms);
     });
@@ -289,8 +299,10 @@
   }
 
   function zoekRij(doc, vektis) {
-    const rijen = [...doc.querySelectorAll(SEL.lijstRij)].filter(r => vektisVanRij(r) === vektis);
-    if (rijen.length !== 1) throw new Error(`Code ${vektis}: ${rijen.length} rijen gevonden in de lijst`);
+    const rijen = [...doc.querySelectorAll(SEL.lijstRij)].filter(r => vektisVanRij(r) === vektis && !isEigenVerrichting(r));
+    if (rijen.length !== 1) {
+      throw new Error(`Code ${vektis}: ${rijen.length} rijen gevonden in de lijst (eigen verrichting met dezelfde Vektiscode? Meld de memo)`);
+    }
     return rijen[0];
   }
 
