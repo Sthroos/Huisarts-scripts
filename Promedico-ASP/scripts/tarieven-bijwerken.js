@@ -44,7 +44,11 @@
     tariefToevoegen: '[id="Script_Tarief toevoegen"]',
     opslaan:         '#Script_Opslaan',
     sluiten:         '#Script_Sluiten',
-    bedrag:          'input[name$=".ziekenfondsBedrag"]:not([type="hidden"])'
+    bedrag:          'input[name$=".ziekenfondsBedrag"]:not([type="hidden"])',
+    eigenToevoegen:  '[id="action_Eigen verrichting toevoegen"]',
+    mnem:            'input[name="mnem"]',
+    omschrijving:    'input[name="omschrijving"]',
+    niveau:          'input[name="niveau"]'
   };
 
   const LIJSTEN = [
@@ -271,6 +275,35 @@
   }
 
   /** Vektis-code van een lijstrij: de laatste cel met 4-5 cijfers (na Mnem, vóór Niveau). */
+  // Eigen verrichtingen (niveau "Praktijk", bijv. VALRI met Vektis 12011) delen soms een
+  // Vektiscode met een landelijke verrichting. Ze hebben een eigen (vaak nul)tarief en worden
+  // nooit bijgewerkt; zonder uitsluiting staan er twee rijen met dezelfde code in de lijst.
+  const NIVEAU_EIGEN = 'Praktijk';
+
+  /** Lijstkolommen: vinkje, Mnem, (leeg), Omschrijving, Vektis, Niveau. */
+  function lijstCellen(rij) {
+    return [...rij.querySelectorAll('td')].map(td => td.textContent.trim());
+  }
+
+  function isEigenVerrichting(rij) {
+    const cellen = lijstCellen(rij);
+    return cellen[cellen.length - 1] === NIVEAU_EIGEN;
+  }
+
+  function heeftMnem(doc, mnem) {
+    return [...doc.querySelectorAll(SEL.lijstRij)].some(r => (lijstCellen(r)[1] || '').toUpperCase() === mnem);
+  }
+
+  // Huisartsen Eemland: valrisicobeoordeling wordt per Q4 2026 via de regio gedeclareerd. De
+  // praktijk registreert met een eigen 0-tariefverrichting (kopie van 12011, memo VALRI) en zet
+  // de landelijke valrisicoverrichtingen uit.
+  const VALRISICO = {
+    uitzetten: ['31457', '31467'],
+    basisVektis: '12011',
+    mnem: 'VALRI',
+    omschrijving: 'Valrisicobeoordeling zonder declaratie'
+  };
+
   function vektisVanRij(rij) {
     const cellen = [...rij.querySelectorAll('td')].map(td => td.textContent.trim());
     const codes = cellen.filter(t => /^\d{4,5}$/.test(t));
@@ -281,7 +314,7 @@
     const codes = new Map();
     doc.querySelectorAll(SEL.lijstRij).forEach(rij => {
       const vektis = vektisVanRij(rij);
-      if (!vektis) return;
+      if (!vektis || isEigenVerrichting(rij)) return;
       const oms = [...rij.querySelectorAll('td')].map(td => td.textContent.trim()).find(t => t.length > 6 && !/^\d+$/.test(t)) || '';
       codes.set(vektis, oms);
     });
@@ -289,8 +322,10 @@
   }
 
   function zoekRij(doc, vektis) {
-    const rijen = [...doc.querySelectorAll(SEL.lijstRij)].filter(r => vektisVanRij(r) === vektis);
-    if (rijen.length !== 1) throw new Error(`Code ${vektis}: ${rijen.length} rijen gevonden in de lijst`);
+    const rijen = [...doc.querySelectorAll(SEL.lijstRij)].filter(r => vektisVanRij(r) === vektis && !isEigenVerrichting(r));
+    if (rijen.length !== 1) {
+      throw new Error(`Code ${vektis}: ${rijen.length} rijen gevonden in de lijst (eigen verrichting met dezelfde Vektiscode? Meld de memo)`);
+    }
     return rijen[0];
   }
 
@@ -368,10 +403,13 @@
    */
   async function maakPlan(jaarData, verzekeraar, variabeleWaarden, log) {
     const status = {}; // vektis -> { lijst, actief, omschrijving }
+    let valriBestaat = false;
     for (const lijst of LIJSTEN) {
       for (const actief of [true, false]) {
         log(`Lijst lezen: ${lijst.link} (${actief ? 'actief' : 'niet actief'})`);
-        const codes = leesLijst(await gaNaarLijst(lijst, actief));
+        const lijstDoc = await gaNaarLijst(lijst, actief);
+        if (lijst.id === 'verrichting' && heeftMnem(lijstDoc, VALRISICO.mnem)) valriBestaat = true;
+        const codes = leesLijst(lijstDoc);
         codes.forEach((omschrijving, vektis) => {
           if (!status[vektis] || actief) status[vektis] = { lijst, actief, omschrijving };
         });
@@ -379,7 +417,14 @@
     }
 
     const inJson = new Set(jaarData.prestaties.map(p => p.vektis));
-    const plan = { regels: [], inactief: [], nietGevonden: [], overigActief: [] };
+    const plan = {
+      regels: [], inactief: [], nietGevonden: [], overigActief: [],
+      valrisico: {
+        uitzetten: VALRISICO.uitzetten.filter(c => status[c] && status[c].actief),
+        aanmaken: !valriBestaat,
+        basisActief: !!(status[VALRISICO.basisVektis] && status[VALRISICO.basisVektis].actief)
+      }
+    };
 
     for (const p of jaarData.prestaties) {
       const bedrag = doelBedrag(p, verzekeraar, variabeleWaarden);
@@ -471,13 +516,50 @@
     return besluit.actie;
   }
 
+  /** Maakt de eigen 0-tariefverrichting VALRI aan als kopie van 12011 en controleert het resultaat. */
+  async function maakValri(log) {
+    const lijst = LIJSTEN.find(l => l.id === 'verrichting');
+    let doc = await openCode(lijst, VALRISICO.basisVektis);
+    const actie = vereist(doc, SEL.eigenToevoegen, 'Knop Eigen verrichting toevoegen');
+    // Formulier 'Verrichting toevoegen' heeft Annuleren; het opgeslagen 'Verrichting inzien' heeft Sluiten.
+    doc = await navigeer(() => actie.click(), d => !!d.querySelector(SEL.mnem) && !!d.querySelector('#Script_Annuleren'), 'formulier eigen verrichting');
+    const vektis = doc.querySelector('input[name="vektis"]');
+    if (!vektis || vektis.value.trim() !== VALRISICO.basisVektis) throw new Error(`VALRI: formulier heeft niet Vektis ${VALRISICO.basisVektis}`);
+    zetWaarde(vereist(doc, SEL.mnem, 'Veld Mnem'), VALRISICO.mnem);
+    zetWaarde(vereist(doc, SEL.omschrijving, 'Veld Omschrijving'), VALRISICO.omschrijving);
+    const opslaan = vereist(doc, SEL.opslaan, 'Knop Opslaan');
+    // Geen tarief toevoegen: nultarief, de vergoeding loopt via Huisartsen Eemland.
+    doc = await navigeer(() => opslaan.click(), d => {
+      const m = d.querySelector(SEL.mnem);
+      return !!m && m.value.trim() === VALRISICO.mnem && !!d.querySelector(SEL.sluiten);
+    }, 'opslaan VALRI');
+    const niveau = vereist(doc, SEL.niveau, 'Veld Niveau').value.trim();
+    if (niveau !== NIVEAU_EIGEN) throw new Error(`VALRI: niveau is "${niveau}", verwacht "${NIVEAU_EIGEN}"`);
+    if (leesTariefRijen(doc).length) throw new Error('VALRI: heeft een tariefregel, verwacht nultarief');
+    await sluitDetail();
+    log(`Eigen verrichting ${VALRISICO.mnem} aangemaakt (Vektis ${VALRISICO.basisVektis}, nultarief)`);
+  }
+
+  async function richtValrisicoIn(vr, log) {
+    if (vr.aanmaken) {
+      if (!vr.basisActief) throw new Error(`VALRI: ${VALRISICO.basisVektis} is niet actief; kan geen kopie maken`);
+      await maakValri(log);
+    }
+    if (vr.uitzetten.length) {
+      log(`Deactiveren (valrisico): ${vr.uitzetten.join(', ')}`);
+      await zetActief(LIJSTEN.find(l => l.id === 'verrichting'), vr.uitzetten, false);
+    }
+  }
+
   async function voerPlanUit(plan, keuzes, jaarData, log) {
+    // Bij 'valrisico inrichten' gaan 31457/31467 uit; dan niet ook bijwerken of activeren.
+    const valCodes = new Set(keuzes.valrisico ? VALRISICO.uitzetten : []);
     const teDoen = plan.regels
-      .filter(r => (r.actie === 'toevoegen' || r.actie === 'einddatum') && keuzes.wijzigen.has(r.prestatie.vektis))
+      .filter(r => (r.actie === 'toevoegen' || r.actie === 'einddatum') && keuzes.wijzigen.has(r.prestatie.vektis) && !valCodes.has(r.prestatie.vektis))
       .map(r => ({ lijst: r.lijst, vektis: r.prestatie.vektis, bedrag: r.bedrag }));
 
     for (const lijst of LIJSTEN) {
-      const activeren = plan.inactief.filter(r => r.lijst === lijst && keuzes.activeren.has(r.prestatie.vektis));
+      const activeren = plan.inactief.filter(r => r.lijst === lijst && keuzes.activeren.has(r.prestatie.vektis) && !valCodes.has(r.prestatie.vektis));
       if (activeren.length) {
         log(`Activeren in ${lijst.link}: ${activeren.map(r => r.prestatie.vektis).join(', ')}`);
         await zetActief(lijst, activeren.map(r => r.prestatie.vektis), true);
@@ -491,8 +573,13 @@
       telling[await voerCodeUit(t.lijst, t.vektis, t.bedrag, jaarData, log, t.geactiveerd === true)]++;
     }
 
+    if (keuzes.valrisico) {
+      controleerStop();
+      await richtValrisicoIn(plan.valrisico, log);
+    }
+
     for (const lijst of LIJSTEN) {
-      const uit = plan.overigActief.filter(r => r.lijst === lijst && keuzes.deactiveren.has(r.vektis)).map(r => r.vektis);
+      const uit = plan.overigActief.filter(r => r.lijst === lijst && keuzes.deactiveren.has(r.vektis) && !valCodes.has(r.vektis)).map(r => r.vektis);
       if (uit.length) {
         log(`Deactiveren in ${lijst.link}: ${uit.join(', ')}`);
         await zetActief(lijst, uit, false);
@@ -713,6 +800,25 @@
             ? el('div', { class: 'nb' }, `Vervangen door ${r.vervangenDoor}` + (ingegaan ? '' : ` — pas uitzetten vanaf ${data.geldigVan}`))
             : '')))));
     }
+    const vr = plan.valrisico;
+    const valTeDoen = vr.aanmaken || vr.uitzetten.length > 0;
+    const valrisicoVink = el('input', { type: 'checkbox' });
+    valrisicoVink.checked = valTeDoen;
+    nodes.push(el('h4', {}, 'Valrisicobeoordeling (Huisartsen Eemland)'));
+    if (valTeDoen) {
+      const stappen = [
+        vr.aanmaken ? `eigen verrichting ${VALRISICO.mnem} aanmaken (kopie van ${VALRISICO.basisVektis}, "${VALRISICO.omschrijving}", nultarief)` : null,
+        vr.uitzetten.length ? `${vr.uitzetten.join(' en ')} deactiveren` : null
+      ].filter(Boolean);
+      nodes.push(
+        el('p', { class: 'nb' }, 'Huisartsen Eemland declareert valrisicobeoordelingen vanaf Q4 2026 zelf. Registreren met memo ' +
+          `${VALRISICO.mnem} (Vektis ${VALRISICO.basisVektis}). Werkt je praktijk niet met Huisartsen Eemland, vink dit dan uit.`),
+        el('label', {}, valrisicoVink, ' Valrisico toevoegen: ' + stappen.join('; ')),
+        !vr.basisActief && vr.aanmaken ? el('p', { class: 'nb' }, `Let op: ${VALRISICO.basisVektis} is niet actief; aanmaken lukt dan niet.`) : '');
+    } else {
+      nodes.push(el('p', { class: 'nb' }, `Al ingericht: ${VALRISICO.mnem} bestaat en ${VALRISICO.uitzetten.join('/')} staan niet actief.`));
+    }
+
     if (plan.nietGevonden.length) {
       nodes.push(el('h4', {}, 'Niet gevonden in Promedico'),
         el('p', { class: 'nb' }, plan.nietGevonden.map(p => `${p.vektis} ${p.omschrijving}`).join(' · ')));
@@ -723,7 +829,7 @@
 
     paneel.zet(nodes, [
       el('button', { onclick: () => paneel.sluit() }, 'Sluiten zonder opslaan'),
-      el('button', { class: 'primair', onclick: () => uitvoeren(paneel, plan, { wijzigen, activeren, deactiveren }, data) }, 'Wijzigingen opslaan')
+      el('button', { class: 'primair', onclick: () => uitvoeren(paneel, plan, { wijzigen, activeren, deactiveren, valrisico: valrisicoVink.checked }, data) }, 'Wijzigingen opslaan')
     ]);
   }
 
