@@ -101,6 +101,9 @@ afwijkingen onderaan.
 - [ ] Proefrun toont bij codes de huidige Praktijk/CTG-rijen (niet overal "—")
 - [ ] Eén code opslaan → nieuwe Praktijk-rij 01-01-jjjj t/m 01-01-jjjj+1; oude rij ongewijzigd
 - [ ] Tweede proefrun: die code staat bij "al goed"
+- [ ] Valrisico: zonder VALRI → vinkje *Valrisico toevoegen* aan; na opslaan bestaat VALRI (Vektis 12011, niveau Praktijk, geen tarief) en zijn 31457/31467 niet actief
+- [ ] Valrisico: met VALRI en 31457/31467 inactief → "Al ingericht"
+- [ ] Proefrun met VALRI aanwezig: geen fout over dubbele 12011
 
 ## teleqBellen — Bellen via TeleQ
 - [ ] 📞-knop verschijnt bij telefoonnummer
