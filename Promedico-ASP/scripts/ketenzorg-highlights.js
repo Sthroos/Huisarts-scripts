@@ -22,7 +22,27 @@
     const KLEUR_ALTERNATIEF = 'rgb(217, 119, 6)';  // oranje: telt mee als alternatief
 
     // Configuratie van de regels
+    // LET OP: volgorde is relevant. Per cel geldt de EERSTE match; specifiekere
+    // zoektermen (streefwaarde, thuismeting) moeten dus boven de algemene staan.
     const targets = [
+        {
+            // Streefwaarde is geen verplichte meting: blokkeert alleen de algemene regel, cel blijft ongewijzigd
+            search: "systolische bloeddruk streefwaarde",
+            type: "skip"
+        },
+        {
+            // Eén bloeddruk is vereist: praktijk- of thuismeting. Thuismeting is dus een alternatief (oranje).
+            search: "systolische bloeddruk (thuismeting)",
+            newText: "Systolische bloeddruk (thuismeting) (telt ook mee)",
+            type: "always",
+            kleur: KLEUR_ALTERNATIEF
+        },
+        {
+            search: "diastolische bloeddruk (thuismeting)",
+            newText: "Diastolische bloeddruk (thuismeting) (telt ook mee)",
+            type: "always",
+            kleur: KLEUR_ALTERNATIEF
+        },
         {
             search: "systolische bloeddruk",
             newText: "Systolische bloeddruk (Vereist voor ketenzorg)",
@@ -118,38 +138,37 @@
             const content = cell.innerText.trim();
             if (!content || cell.children.length > 0) return;
 
-            targets.forEach(target => {
-                const isMatch = content.toLowerCase().startsWith(target.search.toLowerCase());
+            // Eerste match wint: voorkomt dat de algemene regel de specifieke overschrijft
+            const contentLower = content.toLowerCase();
+            const target = targets.find(t => contentLower.startsWith(t.search.toLowerCase()));
+            if (!target || target.type === "skip") return;
 
-                if (isMatch) {
-                    let shouldHighlight = false;
+            let shouldHighlight = false;
 
-                    if (target.type === "always") {
-                        shouldHighlight = true;
-                    } else if (target.type === "conditional_age_75") {
-                        if (age !== null && age >= 75) {
-                            shouldHighlight = true;
-                        } else {
-                            return; // Stop als patient jonger is dan 75
-                        }
-                    }
-
-                    if (shouldHighlight) {
-                        // 1. Tekst aanpassen (Gebruik innerHTML voor de <br> tag)
-                        // We checken innerHTML om te voorkomen dat hij blijft refreshen
-                        if (target.newText && cell.innerHTML !== target.newText) {
-                            cell.innerHTML = target.newText;
-                        }
-
-                        // 2. Stijl aanpassen (rood of oranje, dikgedrukt)
-                        const kleur = target.kleur || KLEUR_VEREIST;
-                        if (cell.style.color !== kleur) {
-                            cell.style.fontWeight = "bold";
-                            cell.style.color = kleur;
-                        }
-                    }
+            if (target.type === "always") {
+                shouldHighlight = true;
+            } else if (target.type === "conditional_age_75") {
+                if (age !== null && age >= 75) {
+                    shouldHighlight = true;
+                } else {
+                    return; // Stop als patient jonger is dan 75
                 }
-            });
+            }
+
+            if (shouldHighlight) {
+                // 1. Tekst aanpassen (Gebruik innerHTML voor de <br> tag)
+                // We checken innerHTML om te voorkomen dat hij blijft refreshen
+                if (target.newText && cell.innerHTML !== target.newText) {
+                    cell.innerHTML = target.newText;
+                }
+
+                // 2. Stijl aanpassen (rood of oranje, dikgedrukt)
+                const kleur = target.kleur || KLEUR_VEREIST;
+                if (cell.style.color !== kleur) {
+                    cell.style.fontWeight = "bold";
+                    cell.style.color = kleur;
+                }
+            }
         });
     }
 
