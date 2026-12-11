@@ -96,18 +96,15 @@
 
         } else {
             // Geen hcrCode in hash — controleer storage voor directe URL-navigatie (choose-product)
+            // Alleen de extensie-opslag: web-storage van zorgdomein.nl kan door elk script op die
+            // pagina gevuld worden en werd door Promedico nooit voor dit origin geschreven.
             browserAPI.storage.local.get(['zorgdomein_target_url_global'], function(result) {
-                const targetUrl = result.zorgdomein_target_url_global ||
-                                  sessionStorage.getItem('zd_target_url') ||
-                                  localStorage.getItem('zd_target_url');
-                if (targetUrl) {
-                    browserAPI.storage.local.remove('zorgdomein_target_url_global');
-                    try {
-                        sessionStorage.removeItem('zd_target_url');
-                        localStorage.removeItem('zd_target_url');
-                    } catch(e) {}
-                    window.location.href = targetUrl;
-                }
+                const targetUrl = result.zorgdomein_target_url_global;
+                if (!targetUrl) return;
+                browserAPI.storage.local.remove('zorgdomein_target_url_global');
+                // Voorkomt open redirect en javascript:-URL's.
+                if (typeof targetUrl !== 'string' || !targetUrl.startsWith('https://www.zorgdomein.nl/')) return;
+                window.location.href = targetUrl;
             });
         }
     }
@@ -136,7 +133,6 @@
         // Na de redirect leest handleZorgDomeinPage de code uit window.location.hash.
         const urlWithHcr = categoryUrl + '#pmh-hcr=' + encodeURIComponent(hcrCode);
         browserAPI.storage.local.set({'zorgdomein_target_url_global': urlWithHcr}, function() {
-            try { localStorage.setItem('zd_target_url', urlWithHcr); } catch(e) {}
             verwijzenButton.click();
             setTimeout(() => {
                 fillSpecialismeAndClickZorgDomein(specialisme, callback);
@@ -169,10 +165,6 @@
         if (targetUrl) {
             // BELANGRIJK: Wacht tot storage is opgeslagen voordat we verder gaan
             browserAPI.storage.local.set({'zorgdomein_target_url_global': targetUrl }, function() {
-                try {
-                    localStorage.setItem('zd_target_url', targetUrl);
-                } catch(e) {}
-
                 verwijzenButton.click();
 
                 setTimeout(() => {
