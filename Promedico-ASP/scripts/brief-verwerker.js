@@ -206,6 +206,88 @@
         };
     }
 
+    // ─────────────────────────────────────────────────────────────────────────
+    // HAP-WAARNEMING (Medvry31 met (S)/(E)/(P)-structuur)
+    // Parser overgenomen uit Tolgaarde HIS Tools 0.6.0 (David), met toestemming hergebruikt:
+    // voegt (S) en (S Arts) samen, ondersteunt meerdere (E)-blokken en vult ICPC alleen bij
+    // precies één geldige code.
+    // ─────────────────────────────────────────────────────────────────────────
+    const HAP_ONDERWERP_PREFILL = /^(?:VRIJ\s*:\s*)?Huisartsenpost\b/i;
+    const ICPC_CODE = /^[A-Z][0-9]{2}(?:\.[0-9]{1,3})?$/;
+
+    function isHapTekst(tekst) {
+        return /^\s*\(S(?: Arts)?\)/im.test(tekst) && /^\s*\(E\)/im.test(tekst) && /^\s*\(P\)/im.test(tekst);
+    }
+
+    function hapOpschonen(blok, isS) {
+        let t = blok.replace(/Het contact is NTS-getrieerd\.\s*Open het contact in ['’]Mijn Patiënten['’] om\s*de triage in te zien\.?/gi, '');
+        if (isS) {
+            t = t.replace(/^\s*Klacht\/beloop:\s*/i, '');
+            // Lege rubriekkoppen weg; 'Voorgeschiedenis:' blijft staan als er op de volgende regel inhoud volgt.
+            t = t.replace(/^[ \t]*(Toestandsbeeld|Hulpvraag|Medicatie|Algemeen|Voorgeschiedenis):[ \t]*-?[ \t]*(?=\n|$)/gim, (regel, kop, offset, geheel) => {
+                const volgende = geheel.slice(offset + regel.length).replace(/^\n/, '').split('\n')[0];
+                return kop.toLowerCase() === 'voorgeschiedenis' && volgende.trim() && !/^(Toestandsbeeld|Hulpvraag|Medicatie|Algemeen|Voorgeschiedenis):/i.test(volgende) ? 'Voorgeschiedenis:' : '';
+            });
+        }
+        return t.replace(/\s+/g, ' ').trim();
+    }
+
+    /**
+     * Parseert een HAP-waarnemingsbericht.
+     * @param {string} ruw - Berichttekst.
+     * @returns {{S: string, O: string, E: string, P: string, R: string, titel: string, icpc: string, icpcOnzeker: boolean, episodeNaam: string}}
+     * @throws {Error} als S of E ontbreekt.
+     */
+    function parseHap(ruw) {
+        const bron = ruw.replace(/\r\n?/g, '\n');
+        const markers = [...bron.matchAll(/^\s*\((S Arts|E icpc|Episode|S|O|E|P|R)\)[ \t]*/gim)];
+        const uit = { S: [], O: [], E: [], P: [], R: [] };
+        const codes = new Set();
+        let ongeldigeCode = false;
+        for (let i = 0; i < markers.length; i++) {
+            const m = markers[i], soort = m[1].toUpperCase();
+            const blok = bron.slice(m.index + m[0].length, markers[i + 1]?.index ?? bron.length)
+                .split(/^\s*(?:Verrichting|Aangemaakt|Contacturgentie|Aanmaker):/im)[0];
+            if (soort === 'E ICPC') {
+                const regel = blok.trim();
+                const code = regel.match(/^([A-Z][0-9]{2}(?:\.[0-9]{1,3})?)(?=\s|$)/i)?.[1];
+                if (code) codes.add(code.toUpperCase());
+                else if (regel) ongeldigeCode = true;
+                continue;
+            }
+            if (!['S', 'S ARTS', 'O', 'E', 'P', 'R'].includes(soort)) continue;
+            const sleutel = soort === 'S ARTS' ? 'S' : soort;
+            const waarde = hapOpschonen(blok, sleutel === 'S');
+            if (waarde && !uit[sleutel].includes(waarde)) uit[sleutel].push(waarde);
+        }
+        if (!uit.S.length || !uit.E.length) throw new Error('S of E ontbreekt');
+        const E = uit.E.join(' ');
+        return {
+            S: 'HAP - ' + uit.S.join(' '), O: uit.O.join(' '), E, P: uit.P.join(' '), R: uit.R.join(' '),
+            titel: 'HAP - ' + E,
+            icpc: !ongeldigeCode && codes.size === 1 ? [...codes][0] : '',
+            icpcOnzeker: ongeldigeCode || codes.size > 1,
+            episodeNaam: uit.E.length === 1 ? uit.E[0] : '',
+        };
+    }
+
+    // Geeft een extractie in hetzelfde formaat als de andere extractors, plus HAP-notities.
+    function extraheerHap(doc) {
+        const tekstEl = doc.getElementById('DisplayMedvry31-txtTekst');
+        if (!tekstEl) return null;
+        let hap;
+        try { hap = parseHap(tekstEl.innerText || ''); }
+        catch (e) { dbgWarn('pmh brief-verwerker: HAP niet te parseren', e.message); return null; }
+        const notities = [];
+        if (!hap.icpc) notities.push(hap.icpcOnzeker ? 'Meerdere of ongeldige ICPC-codes: vul zelf in.' : 'Geen ICPC-code in het bericht.');
+        if (hap.R) notities.push('(R) bevat informatie: controleer het origineel.');
+        if (!hap.episodeNaam) notities.push('Meerdere evaluaties: episodenaam zelf kiezen.');
+        return {
+            onderwerp: hap.titel, toelichting: hap.S, objectief: hap.O, evaluatie: hap.E, icpc: hap.icpc, plan: hap.P,
+            episodeNaam: hap.episodeNaam, notities,
+        };
+    }
+
     // Medspe31: specialistenbrief — bijv. ziekenhuis, kinderarts
     function extraheerMedspe31(doc) {
         const briefEl  = doc.getElementById('DisplayMedspe31-txtBrief');
@@ -388,7 +470,12 @@
                                     doc.getElementById('ProcessBerichtTopView-btnAfronden');
         if (!opVerwerkingsPagina) return null;
 
-        if (doc.getElementById('DisplayMedvry31')) return { type: 'medvry31', extraheer: extraheerMedvry31 };
+        if (doc.getElementById('DisplayMedvry31')) {
+            const tekst = doc.getElementById('DisplayMedvry31-txtTekst')?.innerText || '';
+            // HAP-parser bij herkende structuur; lukt die niet (S of E ontbreekt), dan de bestaande extractor.
+            if (isHapTekst(tekst)) return { type: 'hap', extraheer: d => extraheerHap(d) || extraheerMedvry31(d) };
+            return { type: 'medvry31', extraheer: extraheerMedvry31 };
+        }
         if (doc.getElementById('DisplayMedspe31')) return { type: 'medspe31', extraheer: extraheerMedspe31 };
         if (doc.getElementById('DisplayMedvri10')) return { type: 'medvri10', extraheer: extraheerMedvri10 };
         if (doc.getElementById('DisplayMedspe10')) return { type: 'medspe10', extraheer: extraheerMedspe10 };
@@ -514,10 +601,10 @@
             if (waarde) schrijfNaarVeld(doc, veldId, waarde);
         });
 
-        // ICPC ook in het Episode-ICPC veld invullen (bovenaan het formulier)
-        // Dit is een apart veld van de Evaluatie-ICPC (onderaan)
-        if (extractie.icpc) {
-            schrijfNaarVeld(doc, 'ProcessBerichtTopView-txtEpisodeICPC', extractie.icpc);
+        // Episodevelden alleen bij een nieuwe episode: een bestaande episode niet hernoemen of hercoderen.
+        if (isNieuweEpisode(doc)) {
+            if (extractie.icpc) schrijfNaarVeld(doc, EPISODE_ICPC_ID, extractie.icpc);
+            if (extractie.episodeNaam) schrijfNaarVeld(doc, EPISODE_NAAM_ID, extractie.episodeNaam);
         }
 
         // Markeer het formulier als gewijzigd zodat GWT de waarden opslaat bij Afronden.
@@ -530,6 +617,114 @@
         } catch (e) {
             dbgWarn('pmh brief-verwerker: setChanged niet beschikbaar', e);
         }
+    }
+
+    const EPISODE_COMBO_ID = 'ProcessBerichtTopView-comboEpisoden';
+    const EPISODE_NAAM_ID  = 'ProcessBerichtTopView-txtNieuweEpisodeNaam';
+    const EPISODE_ICPC_ID  = 'ProcessBerichtTopView-txtEpisodeICPC';
+    // Door GWT gevulde omschrijvingen bij ICPC-codes: meenemen in de herstel-snapshot.
+    const OMSCHRIJVING_IDS = ['ProcessBerichtTopView-txtEvaluatieIcpcOmschrijving', 'ProcessBerichtTopView-txtEpisodeIcpcOmschrijving'];
+
+    function isNieuweEpisode(doc) {
+        const combo = doc.getElementById(EPISODE_COMBO_ID);
+        return !!combo && /^(?:<\s*Nieuw\s*>|Nieuw)$/i.test(combo.selectedOptions[0]?.textContent.trim() || '');
+    }
+
+    // Veld-ID → waarde die bij automatisch invullen geschreven wordt (lege waarden worden overgeslagen).
+    function hapDoelen(doc, extractie) {
+        const doelen = {};
+        Object.entries(VELD_IDS).forEach(([sleutel, veldId]) => { if (extractie[sleutel]) doelen[veldId] = extractie[sleutel]; });
+        if (isNieuweEpisode(doc)) {
+            if (extractie.icpc) doelen[EPISODE_ICPC_ID] = extractie.icpc;
+            if (extractie.episodeNaam) doelen[EPISODE_NAAM_ID] = extractie.episodeNaam;
+        }
+        return doelen;
+    }
+
+    // Alleen automatisch invullen als niets overschreven wordt. Een door Promedico voorgevuld
+    // onderwerp ('Huisartsenpost…') telt als leeg.
+    function hapVeldenLeeg(doc, doelen) {
+        return Object.keys(doelen).every(veldId => {
+            const el = doc.getElementById(veldId);
+            if (!el || el.disabled || el.readOnly) return false;
+            const huidig = el.value.trim();
+            return !huidig || (veldId === VELD_IDS.onderwerp && HAP_ONDERWERP_PREFILL.test(huidig));
+        });
+    }
+
+    // Zet een veld terug naar een eerdere waarde (ook leeg); schrijfNaarVeld slaat lege waarden over.
+    function herstelVeld(el, waarde) {
+        const proto = el.tagName === 'TEXTAREA' ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
+        Object.getOwnPropertyDescriptor(proto, 'value').set.call(el, waarde);
+        el.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: waarde ? 'insertText' : 'deleteContentBackward', data: waarde || null }));
+        if (/icpc/i.test(el.id)) el.dispatchEvent(new KeyboardEvent('keyup', { key: waarde.slice(-1) || 'Backspace', bubbles: true }));
+        el.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+
+    function toonHapStatus(doc, tekst, notities, herstel) {
+        verwijderPreview(doc);
+        const anker = doc.getElementById('ProcessBerichtTopView-btnTerug');
+        if (!anker) return;
+        const balk = doc.createElement('div');
+        balk.id = PREVIEW_ID;   // zelfde ID: bestaande opruimroutes (Terug, nieuwe brief) werken mee
+        balk.style.cssText = 'background:#eef8ee;border:2px solid #3c8d3c;border-radius:6px;padding:8px 12px;margin:8px 0 12px 0;font:12px Arial,sans-serif;display:flex;gap:10px;align-items:flex-start;';
+        const tekstDiv = doc.createElement('div');
+        tekstDiv.style.cssText = 'flex:1;';
+        const kop = doc.createElement('div');
+        kop.style.cssText = 'font-weight:bold;color:#2d6a2d;';
+        kop.textContent = tekst;
+        tekstDiv.appendChild(kop);
+        notities.forEach(n => {
+            const r = doc.createElement('div');
+            r.style.cssText = 'color:#80631c;margin-top:2px;';
+            r.textContent = n;
+            tekstDiv.appendChild(r);
+        });
+        balk.appendChild(tekstDiv);
+        if (herstel) {
+            const knop = doc.createElement('button');
+            knop.type = 'button';
+            knop.textContent = '↶ Herstel';
+            knop.style.cssText = 'background:#6c757d;color:white;border:none;padding:5px 12px;border-radius:4px;cursor:pointer;font-size:12px;';
+            knop.addEventListener('click', herstel);
+            balk.appendChild(knop);
+        }
+        anker.parentNode.insertBefore(balk, anker);
+    }
+
+    /**
+     * Vult een HAP-brief automatisch in als alle doelvelden leeg zijn. Slaat niets op en rondt niet af.
+     * @returns {boolean} true als automatisch ingevuld; false als de gebruiker het voorstel moet beoordelen.
+     */
+    function autoVulHap(doc, extractie) {
+        const doelen = hapDoelen(doc, extractie);
+        if (!Object.keys(doelen).length || !hapVeldenLeeg(doc, doelen)) return false;
+
+        const snapshot = {};
+        [...Object.keys(doelen), ...OMSCHRIJVING_IDS].forEach(id => {
+            const el = doc.getElementById(id);
+            if (el) snapshot[id] = el.value;
+        });
+        vulVeldenIn(doc, extractie);
+
+        const geschreven = {};
+        Object.keys(snapshot).forEach(id => { geschreven[id] = doc.getElementById(id)?.value; });
+        const nietOvergenomen = Object.entries(doelen).filter(([id, v]) => !/icpc/i.test(id) && geschreven[id] !== v);
+        const notities = [...extractie.notities];
+        if (!isNieuweEpisode(doc)) notities.push('Bestaande episode: episodenaam en episode-ICPC ongewijzigd.');
+        if (nietOvergenomen.length) notities.push('Niet alle velden zijn overgenomen: controleer de invoer.');
+
+        const herstel = () => {
+            const gewijzigd = Object.keys(geschreven).some(id => doc.getElementById(id)?.value !== geschreven[id]);
+            if (gewijzigd) {
+                toonHapStatus(doc, 'Velden zijn inmiddels aangepast; herstel niet uitgevoerd.', [], null);
+                return;
+            }
+            Object.entries(snapshot).forEach(([id, waarde]) => { const el = doc.getElementById(id); if (el) herstelVeld(el, waarde); });
+            toonHapStatus(doc, 'Hersteld. Gebruik "📋 Brief verwerker" voor het voorstel.', [], null);
+        };
+        toonHapStatus(doc, '✓ HAP-brief automatisch ingevuld — controleer en rond zelf af', notities, herstel);
+        return true;
     }
 
     // ─────────────────────────────────────────────────────────────────────────
@@ -546,7 +741,7 @@
                 verwijderPreview(doc);
                 const knop = doc.getElementById(KNOP_ID);
                 if (knop) knop.remove();
-                if (doc.body) delete doc.body.dataset.pmhBriefId;
+                if (doc.body) { delete doc.body.dataset.pmhBriefId; delete doc.body.dataset.pmhHapAuto; }
                 if (btnTerug.dataset) delete btnTerug.dataset.pmhTerugBound;
                 // Start observer voor de volgende brief
                 setTimeout(() => observeerIframeDoc(), 200);
@@ -670,6 +865,21 @@
         // Maak een unieke ID voor deze brief
         const briefId = brief.type + '|' + extractie.onderwerp + '|' + (extractie.toelichting || '').slice(0, 40);
         const huidigeBriefId = doc.body.dataset.pmhBriefId || '';
+
+        // HAP: eenmalig per brief automatisch invullen. Bij een volgende controle van dezelfde brief
+        // (init + observer, of na Herstel) niets meer doen, zodat status/preview blijven staan.
+        if (brief.type === 'hap' && extractie.notities) {
+            if (doc.body.dataset.pmhHapAuto === briefId) {
+                injecteerKnop(doc, extractie);
+                return;
+            }
+            doc.body.dataset.pmhHapAuto = briefId;
+            if (autoVulHap(doc, extractie)) {
+                doc.body.dataset.pmhBriefId = briefId;
+                injecteerKnop(doc, extractie);
+                return;
+            }
+        }
 
         if (briefId !== huidigeBriefId) {
             // Nieuwe brief — alles opruimen
