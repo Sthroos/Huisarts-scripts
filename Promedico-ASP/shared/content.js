@@ -40,6 +40,8 @@ const _api = typeof browser !== 'undefined' ? browser : chrome;
     inschrijvenHuisartsAchternaam:  { get: [HOST_PROMEDICO] },
     geselecteerdeInstellingen:      { get: [HOST_PROMEDICO] },
     geselecteerdeInstellingenData:  { get: [HOST_PROMEDICO] },
+    bvoKoerier:                     { get: [HOST_PROMEDICO] },
+    crpPoct:                        { get: [HOST_PROMEDICO] },
     zorgdomein_target_url_global:   { set: [HOST_PROMEDICO], get: [HOST_ZORGDOMEIN], remove: [HOST_ZORGDOMEIN], valid: isZorgdomeinUrl },
     // Patiëntdata: alleen schrijven vanuit Promedico, alleen lezen/wissen op Zneller.
     zneller_patient_data:           { set: [HOST_PROMEDICO], get: [HOST_ZNELLER], remove: [HOST_ZNELLER], valid: isShortString },

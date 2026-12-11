@@ -7,16 +7,12 @@
     const browserAPI = (typeof browser !== 'undefined') ? browser : (typeof chrome !== 'undefined' ? chrome : null);
     if (!browserAPI) return;
 
-    const _settings = (() => {
-        try {
-            const d = document.documentElement.dataset.pmhSettings;
-            if (d) return JSON.parse(d);
-        } catch(e) {}
-        return {
-            bvoKoerier: true,
-            crpPoct:    true,
-        };
-    })();
+    // Defaults gelden tot de onboarding-keuze uit storage binnen is (of als die nooit is gemaakt).
+    const _settings = { bvoKoerier: true, crpPoct: true };
+    browserAPI.storage.local.get(['bvoKoerier', 'crpPoct']).then(result => {
+        if (typeof result.bvoKoerier === 'boolean') _settings.bvoKoerier = result.bvoKoerier;
+        if (typeof result.crpPoct    === 'boolean') _settings.crpPoct    = result.crpPoct;
+    }).catch(error => dbgErr('[soep-sjablonen] Instellingen niet geladen:', error));
 
     const templates = {
         'CRP aanvragen': {

@@ -41,6 +41,7 @@ async function run(host, activation) {
   r = await P.send('storage.local.get', ['tarievenVariabel_2027_zk']); assert.equal(r.calls.length, 1);
   r = await P.send('storage.local.get', [['geselecteerdeInstellingen', 'geselecteerdeInstellingenData']]); assert.equal(r.calls.length, 1);
   r = await P.send('storage.local.get', [['inschrijvenHuisartsVoorletters', 'inschrijvenHuisartsAchternaam']]); assert.equal(r.calls.length, 1);
+  r = await P.send('storage.local.get', [['bvoKoerier', 'crpPoct']]); assert.equal(r.calls.length, 1);
   r = await P.send('actie.bellen', ['06-12345678']); assert.equal(r.calls.length, 1);
   r = await P.send('actie.bellen', ['0900; rm']); assert.equal(r.calls.length, 0);
   r = await P.send('storage.local.clear', []); assert.equal(r.calls.length, 0);
