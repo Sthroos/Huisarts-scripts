@@ -159,6 +159,15 @@ const SCRIPT_CONFIG = [
   urlPatterns: ['https://www.promedico-asp.nl/*']
 },
 {
+  id: 'lab4apo',
+  name: 'LAB4APO automatisch afronden',
+  description: 'Wist de LAB4APO-marker in het O-veld en rondt het labbericht af (alleen bij exact herkend scherm)',
+  enabled: false,
+  riskLevel: 'write',
+  scriptFile: 'scripts/lab4apo.js',
+  urlPatterns: ['https://www.promedico-asp.nl/promedico/*']
+},
+{
   id: 'lspInstellingen',
   name: 'LSP-instellingen',
   description: 'LSP settings automation',
