@@ -20,6 +20,15 @@ afwijkingen onderaan.
 - [ ] Preview-balk toont geëxtraheerde SOEP/ICPC-velden
 - [ ] "Annuleren" doet geen schrijfactie
 - [ ] "Voer in" schrijft de juiste velden
+- [ ] HAP-brief met lege velden: automatisch ingevuld (onderwerp `HAP - <E>`, S met `HAP - `, O/E/P, ICPC), groene balk zichtbaar
+- [ ] Herstel zet alle velden (incl. ICPC-omschrijvingen) terug; na eigen wijziging weigert Herstel
+- [ ] HAP-brief met al ingevuld veld: preview i.p.v. automatisch invullen
+- [ ] Episode-ICPC en episodenaam alleen bij episode `<Nieuw>`
+
+## lab4apo — LAB4APO automatisch afronden
+- [ ] LAB4APO-bericht openen: marker verdwijnt uit O, bericht wordt binnen ~1 s afgerond
+- [ ] Labwaarden staan daarna in het dossier; geen lege journaalregel
+- [ ] Met tekst in S of een bestaande episode: niets automatisch
 
 ## consultCopy — Consult kopiëren
 - [ ] Consult wordt gekopieerd met juiste inhoud
@@ -120,6 +129,9 @@ afwijkingen onderaan.
 ## zorgdomeinQuickMenu — Zorgdomein Quick Menu
 - [ ] Menu verschijnt met juiste regio-instellingen
 - [ ] Verwijzing opent juiste Zorgdomein-formulier
+- [ ] HCR-route (Diagnostiek → Echo) en choose-product-route (regio-instelling) werken beide
+- [ ] `tools/zd-id-check.js` in de Zorgdomein-console: `DOOD: 0`
+- [ ] Na extensie-update (zonder opnieuw onboarden) gebruikt het menu de nieuwe product-URL's
 
 ---
 
@@ -129,6 +141,9 @@ afwijkingen onderaan.
 - [ ] Master-toggle uit → alle scripts inactief
 - [ ] Onboarding-wizard doorlopen op schone install
 - [ ] Na update van de extensie + F5: storage-bridge werkt (bijv. Zorgdomein-menu toont instellingen)
+- [ ] Console toont geen `Bridge-verzoek geweigerd` bij normaal gebruik (TeleQ, Zneller, Zorgdomein, tarieven, inschrijven, SOEP-sjablonen)
+- [ ] `window.promedicoHelper.bellen('0612345678')` vanuit de console wordt geweigerd
+- [ ] `node tests/bridge_test.js shared/content.js` en `node tests/zd_refresh_test.js shared/config.js shared/zorgdomein-instellingen.js shared/background.js` slagen; met jsdom ook `tests/lab4apo_test.js` en `tests/hap_test.js`
 - [ ] Links naar privacybeleid en support in de store-listings zijn bereikbaar
 
 ## Afwijkingen gevonden tijdens deze test-ronde
