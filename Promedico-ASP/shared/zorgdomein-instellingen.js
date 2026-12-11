@@ -19,11 +19,9 @@ const ZORGDOMEIN_INSTELLINGEN = [
     type: 'ziekenhuis',
     provincie: 'Zuid-Holland',
     producten: [
-      { label: 'Semenanalyse (KCHL)',                          url: 'https://www.zorgdomein.nl/zd/referral/choose-product/7c7ca5e1-7f3d-4597-b820-bc59383e31b4' },
       { label: 'Semenanalyse (KCHL) 2',                        url: 'https://www.zorgdomein.nl/zd/referral/choose-product/73b3ad6c-aa80-4aa7-ad29-7502e045a3eb' },
       { label: 'KCHL en MMB voor Saffier Groep',               url: 'https://www.zorgdomein.nl/zd/referral/choose-product/2ba91060-5971-4efe-9945-f39c28349876' },
       { label: 'Afmelden/wijzigen chronische zorg',            url: 'https://www.zorgdomein.nl/zd/referral/choose-product/78884573-3630-407b-a148-a1a3863c141c' },
-      { label: 'Cytologische punctie',                         url: 'https://www.zorgdomein.nl/zd/referral/choose-product/515a4b9f-c985-4429-a405-0d45784dd00c' },
       { label: 'POCT',                                         url: 'https://www.zorgdomein.nl/zd/referral/choose-product/68750f53-707a-4f74-b4bd-68a8bd188493' },
       { label: 'Pathologie',                                   url: 'https://www.zorgdomein.nl/zd/referral/choose-product/1766' },
       { label: 'Klinische chemie en Medische microbiologie',   url: 'https://www.zorgdomein.nl/zd/referral/choose-product/3b271c17-aa16-49f0-9f0a-aa33a1d9958f' },
@@ -38,9 +36,6 @@ const ZORGDOMEIN_INSTELLINGEN = [
     producten: [
       { label: 'Klinische chemie en medische microbiologie',   url: 'https://www.zorgdomein.nl/zd/referral/choose-product/187a96b4-830a-49da-973e-1393bbfe8759' },
       { label: 'Fertiliteit',                                  url: 'https://www.zorgdomein.nl/zd/referral/choose-product/bdf39a4c-d9cc-4441-a50a-92b9aa495a5b' },
-      { label: 'Cervixcytologie (niet BVO)',                   url: 'https://www.zorgdomein.nl/zd/referral/choose-product/d5fd3dac-9d3b-47c2-b2c6-2a37222250e3' },
-      { label: 'Cytologie',                                    url: 'https://www.zorgdomein.nl/zd/referral/choose-product/6a13ab3c-98d0-4e82-b7f9-3093dbce4d4d' },
-      { label: 'Histologie',                                   url: 'https://www.zorgdomein.nl/zd/referral/choose-product/f3b8a60b-ab26-4b5e-8ad8-63ca60d061fe' },
     ]
   },
 
@@ -182,9 +177,9 @@ const ZORGDOMEIN_INSTELLINGEN = [
     provincie: 'Utrecht',
     producten: [
       { label: 'Klinische Chemie, Microbiologie en Immunologie', url: 'https://www.zorgdomein.nl/zd/referral/choose-product/51d786ec-f6e1-4a9e-ae56-b485c498866f' },
-      { label: 'Cervixcytologie Huisartsen',                   url: 'https://www.zorgdomein.nl/zd/referral/choose-product/e33a2739-fa72-4555-b03e-68dea508db93' },
-      { label: 'Histologie Pathologie',                        url: 'https://www.zorgdomein.nl/zd/referral/choose-product/5f294c40-128e-480d-a8c6-8590b471dffd' },
-      { label: 'Cytologie Pathologie',                         url: 'https://www.zorgdomein.nl/zd/referral/choose-product/81706206-d955-445d-b2f6-4be7434efed6' },
+      { label: 'Cervixcytologie Huisartsen',                   url: 'https://www.zorgdomein.nl/zd/referral/choose-product/1ce11cf6-efc9-4525-84de-a07c5bd50e70' },
+      { label: 'Histologie Pathologie',                        url: 'https://www.zorgdomein.nl/zd/referral/choose-product/2b5bfa50-9983-4176-89ff-dc088a3c40c3' },
+      { label: 'Cytologie Pathologie',                         url: 'https://www.zorgdomein.nl/zd/referral/choose-product/c508e988-7de4-41fd-bd0d-dc26374df664' },
       { label: 'Aanmelden Trombosedienst',                     url: 'https://www.zorgdomein.nl/zd/referral/choose-product/1df21ff0-0b7c-4781-b70e-de9bf07c54a3' },
       { label: 'Afmelden Trombosedienst',                      url: 'https://www.zorgdomein.nl/zd/referral/choose-product/8216cacc-9ab3-41d8-a9b2-d4856801d70d' },
       { label: 'Meldingen Trombosedienst',                     url: 'https://www.zorgdomein.nl/zd/referral/choose-product/834253e0-6651-45e3-8cd4-eaea4e59df58' },
@@ -214,7 +209,6 @@ const ZORGDOMEIN_INSTELLINGEN = [
       { label: 'Aanmelding trombosedienst',                    url: 'https://www.zorgdomein.nl/zd/referral/choose-product/d54a6091-0c86-4e63-ba20-94c2a4324b91' },
       { label: 'Lab aanvragen \'s Heerenloo',                  url: 'https://www.zorgdomein.nl/zd/referral/choose-product/8c900f3c-20ce-4cfe-9ae3-b3ee16c6ef9f' },
       { label: 'Lab aanvragen verloskundige',                  url: 'https://www.zorgdomein.nl/zd/referral/choose-product/57dd388d-368d-4568-9a0f-4700239337a4' },
-      { label: 'Lab aanvragen Zorginstelling Getijde',         url: 'https://www.zorgdomein.nl/zd/referral/choose-product/df6e49f8-57f9-44ba-9b8d-cb7e38764c74' },
       { label: 'Laboratorium Coloriet',                        url: 'https://www.zorgdomein.nl/zd/referral/choose-product/1f1cdcb7-9363-4047-9167-00b70d11cbed' },
       { label: 'Laboratorium KroonKliniek',                    url: 'https://www.zorgdomein.nl/zd/referral/choose-product/d078fb85-6488-4517-a6a0-bc1d63822b39' },
       { label: 'Laboratorium Woonzorg Flevoland',              url: 'https://www.zorgdomein.nl/zd/referral/choose-product/6e64a01c-0193-424f-a51c-cdd73e1c123e' },
@@ -415,9 +409,7 @@ const ZORGDOMEIN_INSTELLINGEN = [
     type: 'ziekenhuis',
     provincie: 'Noord-Brabant',
     producten: [
-      { label: 'Laboratoriumdiagnostiek',                      url: 'https://www.zorgdomein.nl/zd/referral/choose-product/35' },
       { label: 'D-dimeer indien positief echo beenvaten (DVT)', url: 'https://www.zorgdomein.nl/zd/referral/choose-product/e0aedf2e-bb36-449d-85fc-69d629e98a2b' },
-      { label: 'Farmacogenetica',                              url: 'https://www.zorgdomein.nl/zd/referral/choose-product/b28191f9-df6b-4ec1-9b6a-b85dba15ab9f' },
     ]
   },
 
@@ -431,7 +423,9 @@ const ZORGDOMEIN_INSTELLINGEN = [
       { label: 'POCT op uw praktijk',                          url: 'https://www.zorgdomein.nl/zd/referral/choose-product/cb9a13a0-675c-43cb-a154-1a31acbced8f' },
       { label: 'Nabepalingen',                                 url: 'https://www.zorgdomein.nl/zd/referral/choose-product/89fd1a33-9130-4eee-b2ac-a26c43ad8742' },
       { label: 'Semen',                                        url: 'https://www.zorgdomein.nl/zd/referral/choose-product/214a4a27-2637-402d-bdf4-8631e857629c' },
-      { label: 'Pathologie',                                   url: 'https://www.zorgdomein.nl/zd/referral/choose-product/23cdb862-2ff3-4213-a092-5142d4993f5c' },
+      { label: 'Cervixcytologie',                              url: 'https://www.zorgdomein.nl/zd/referral/choose-product/2b1c3b25-5d98-4f11-bd6a-601a44c1eaf7' },
+      { label: 'Cytologie',                                    url: 'https://www.zorgdomein.nl/zd/referral/choose-product/7e6613f9-7c22-44d2-b03b-8db2a94b71cb' },
+      { label: 'Histologie',                                   url: 'https://www.zorgdomein.nl/zd/referral/choose-product/f0c04c10-d86c-469d-8f04-708b437838f3' },
       { label: 'Aanmelden oproep chronische zorg',             url: 'https://www.zorgdomein.nl/zd/referral/choose-product/7bd6a062-93f8-49c6-8c38-1890d5c20468' },
       { label: 'Afmelden/wijzigen oproep chronische zorg',     url: 'https://www.zorgdomein.nl/zd/referral/choose-product/a6a4c0f9-b055-4391-a79b-9438abbcbc7f' },
       { label: 'Aanmelden periodieke aanvragen',               url: 'https://www.zorgdomein.nl/zd/referral/choose-product/d568d3c3-5d6d-464a-84eb-89114d09b7f4' },
@@ -629,7 +623,7 @@ const ZORGDOMEIN_INSTELLINGEN = [
     type: 'ziekenhuis',
     provincie: 'Noord-Holland',
     producten: [
-      { label: 'Klinische chemie',                             url: 'https://www.zorgdomein.nl/zd/referral/choose-product/89b7699c-e997-4ed2-949f-813b012b815a' },
+      { label: 'Klinische chemie (via Regiolab)',              url: 'https://www.zorgdomein.nl/zd/referral/choose-product/692c3950-3092-4f8e-848b-84bcd174ad2f' },
     ]
   },
 
@@ -722,8 +716,6 @@ const ZORGDOMEIN_INSTELLINGEN = [
       { label: 'Trombosedienst - Afmelden',                    url: 'https://www.zorgdomein.nl/zd/referral/choose-product/c3ce8445-92b8-4576-b034-46dd105b91a6' },
       { label: 'Oproepdienst chronische aandoeningen (Rijnmond)', url: 'https://www.zorgdomein.nl/zd/referral/choose-product/e9df355a-bcb8-4ee8-9f6e-7d19075972da' },
       { label: 'Oproepdienst chronisch medicijngebruik (Rijnmond)', url: 'https://www.zorgdomein.nl/zd/referral/choose-product/ae85e455-07dd-483a-a78a-4d77c32a103d' },
-      { label: 'Oproepdienst chronische aandoeningen (Brabant/Zeeland/Haaglanden)', url: 'https://www.zorgdomein.nl/zd/referral/choose-product/265c7246-8d47-4155-a44a-f2fe2be7ad3b' },
-      { label: 'Oproepdienst chronisch medicijngebruik (Brabant/Zeeland/Haaglanden)', url: 'https://www.zorgdomein.nl/zd/referral/choose-product/74a5f57e-50c5-4a6f-809f-7b4b902dcb48' },
       { label: 'Oproepdienst staken (Brabant/Zeeland/Haaglanden)', url: 'https://www.zorgdomein.nl/zd/referral/choose-product/7fb5110e-3910-4e98-86ae-f147339eb0c0' },
     ]
   },
@@ -780,8 +772,6 @@ const ZORGDOMEIN_INSTELLINGEN = [
       { label: 'Cervixuitstrijk West-Brabant',                 url: 'https://www.zorgdomein.nl/zd/referral/choose-product/c404c363-8b30-46f1-8d53-7d43d5f39c4a' },
       { label: 'Cytologie West-Brabant',                       url: 'https://www.zorgdomein.nl/zd/referral/choose-product/2292baef-5a22-40e5-b23b-189de04b27e9' },
       { label: 'Histologie West-Brabant',                      url: 'https://www.zorgdomein.nl/zd/referral/choose-product/e945471a-863a-41ac-900a-80e3e5419e09' },
-      { label: 'Aanmelden oproepsysteem',                      url: 'https://www.zorgdomein.nl/zd/referral/choose-product/44b10fd8-937f-4c70-8d80-a5b2489095fa' },
-      { label: 'Afmelden/wijzigen oproepsysteem',              url: 'https://www.zorgdomein.nl/zd/referral/choose-product/b0b6aea2-b1dd-4524-a66c-da75d80b6602' },
       { label: 'Cadans - Nieuwe patiënt registreren',          url: 'https://www.zorgdomein.nl/zd/referral/choose-product/bd0a575b-c2f6-44ce-bd2e-825151cd5cb4' },
     ]
   },
@@ -794,8 +784,6 @@ const ZORGDOMEIN_INSTELLINGEN = [
     producten: [
       { label: 'KC + MMI',                                     url: 'https://www.zorgdomein.nl/zd/referral/choose-product/1805e51d-7288-46c4-ad86-476649913bef' },
       { label: 'POCT Diagnovum ADRZ',                          url: 'https://www.zorgdomein.nl/zd/referral/choose-product/de277807-512d-49c1-86b4-a0ebf1c841b3' },
-      { label: 'Aanmelden oproepsysteem',                      url: 'https://www.zorgdomein.nl/zd/referral/choose-product/0d84681c-6337-499e-be75-0a96002aa7b0' },
-      { label: 'Afmelden/wijzigen oproepsysteem',              url: 'https://www.zorgdomein.nl/zd/referral/choose-product/4a0708c7-e5c0-485f-a3ac-8d4e16302121' },
       { label: 'Cadans - Nieuwe patiënt registreren',          url: 'https://www.zorgdomein.nl/zd/referral/choose-product/486e6768-aad6-465c-8a55-13334b172ecc' },
     ]
   },
@@ -808,8 +796,6 @@ const ZORGDOMEIN_INSTELLINGEN = [
     producten: [
       { label: 'KC (ZorgSaam) + MMB (Microvida)',               url: 'https://www.zorgdomein.nl/zd/referral/choose-product/b243cee4-a367-4529-b023-5b9e6932041b' },
       { label: 'POCT Diagnovum ZorgSaam',                      url: 'https://www.zorgdomein.nl/zd/referral/choose-product/0008b79c-d16a-44de-a2e9-39070d72667c' },
-      { label: 'Aanmelden oproepsysteem',                      url: 'https://www.zorgdomein.nl/zd/referral/choose-product/96f0dcd5-7bf4-4961-9a59-683be504685f' },
-      { label: 'Afmelden/wijzigen oproepsysteem',              url: 'https://www.zorgdomein.nl/zd/referral/choose-product/fa5bcefc-861b-4a8f-93b8-89253353fa32' },
       { label: 'Cadans - Nieuwe patiënt registreren',          url: 'https://www.zorgdomein.nl/zd/referral/choose-product/cbe87816-0848-47c6-95ea-e5ab13ad0b7e' },
     ]
   },
@@ -919,15 +905,14 @@ const ZORGDOMEIN_INSTELLINGEN = [
 
   {
     id: 'streeklab_haarlem',
-    naam: 'Streeklab Haarlem',
+    naam: 'Regiolab (voorheen Streeklab Haarlem)',
     type: 'laboratorium',
     provincie: 'Noord-Holland',
     producten: [
-      { label: 'Medische Microbiologie',                       url: 'https://www.zorgdomein.nl/zd/referral/choose-product/e84e7f22-60a3-4158-ac1a-a2d9acb9b7a5' },
-      { label: 'VVT Medische Microbiologie',                   url: 'https://www.zorgdomein.nl/zd/referral/choose-product/8a474b2f-654b-418c-b443-dc8edbaa6f9a' },
-      { label: 'VVT Medische Microbiologie met locatiekeuze',  url: 'https://www.zorgdomein.nl/zd/referral/choose-product/40d77a36-4858-46ab-b72f-2f7fbe5ac38e' },
-      { label: 'VVT Medische Microbiologie barcodes',          url: 'https://www.zorgdomein.nl/zd/referral/choose-product/eabe7a9a-dd36-407a-a274-439ed4f0a6e9' },
-      { label: 'VVT Medische Microbiologie barcodes + locatiekeuze', url: 'https://www.zorgdomein.nl/zd/referral/choose-product/b7a85cb2-a8c2-4bac-8f19-a40e249a80ef' },
+      { label: 'Klinische Chemie & Infectieserologie',         url: 'https://www.zorgdomein.nl/zd/referral/choose-product/692c3950-3092-4f8e-848b-84bcd174ad2f' },
+      { label: 'Medische Microbiologie (kweken)',              url: 'https://www.zorgdomein.nl/zd/referral/choose-product/63802e7f-0d3f-4d25-a0d1-9d513c9e1932' },
+      { label: 'VVT Klinische Chemie & Infectieserologie',     url: 'https://www.zorgdomein.nl/zd/referral/choose-product/eb25c9f6-9193-4205-93db-ec1c61363ddd' },
+      { label: 'VVT Medische Microbiologie (kweken)',          url: 'https://www.zorgdomein.nl/zd/referral/choose-product/374c221b-0a2d-4a91-b33b-90b8c3214cd3' },
     ]
   },
 
@@ -1024,7 +1009,7 @@ const ZORGDOMEIN_INSTELLINGEN = [
     type: 'laboratorium',
     provincie: 'Zuid-Holland',
     producten: [
-      { label: 'Laboratorium KC (papierloos)',                  url: 'https://www.zorgdomein.nl/zd/referral/choose-product/d765e5b5-0e36-4af2-9b60-f3df5b8013c7' },
+      { label: 'Laboratorium KC (papierloos)',                 url: 'https://www.zorgdomein.nl/zd/referral/choose-product/48f06adc-0764-45c9-a633-f8edeb2553ae' },
       { label: 'Microbiologie',                                url: 'https://www.zorgdomein.nl/zd/referral/choose-product/6fac6395-080b-4baf-9f71-d5575471456e' },
       { label: 'Microbiologie (GGZ Rivierduinen)',              url: 'https://www.zorgdomein.nl/zd/referral/choose-product/5c0c4cee-c117-4894-9469-ba548cfe5486' },
       { label: 'Zorginstellingen KC (WLZ patiënten)',           url: 'https://www.zorgdomein.nl/zd/referral/choose-product/f2a1284d-4489-4ce2-9ec8-ddb08d6afd58' },
@@ -1065,8 +1050,6 @@ const ZORGDOMEIN_INSTELLINGEN = [
     provincie: 'Utrecht, Flevoland',
     producten: [
       { label: 'Klinische chemie / Infectie serologie (Triade Vitree)', url: 'https://www.zorgdomein.nl/zd/referral/choose-product/3603a562-07e7-4e36-b0d5-3407f0d686e7' },
-      { label: 'Medische microbiologie',                       url: 'https://www.zorgdomein.nl/zd/referral/choose-product/29df859c-9921-41b1-a112-4d145f5a8168' },
-      { label: 'Thuisafname klinische chemie / infectie serologie', url: 'https://www.zorgdomein.nl/zd/referral/choose-product/72ef7452-dab2-4d3a-8148-a436a204385d' },
     ]
   },
 
