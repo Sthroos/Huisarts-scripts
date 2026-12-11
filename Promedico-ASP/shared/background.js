@@ -7,7 +7,7 @@ function dbgErr(...args) { if (DEBUG) console.error(...args); }
 // In Chrome MV3 (service worker) moet config.js handmatig geladen worden
 if (typeof importScripts !== 'undefined') {
   try {
-    importScripts(_api.runtime.getURL('config.js'));
+    importScripts(_api.runtime.getURL('config.js'), _api.runtime.getURL('zorgdomein-instellingen.js'));
   } catch(e) {
     dbgErr('[Background] importScripts failed:', e);
   }
@@ -20,6 +20,32 @@ function checkOnboarding() {
       _api.tabs.create({ url: _api.runtime.getURL('onboarding.html') });
     }
   });
+}
+
+/**
+ * Ververst de bij de onboarding gekopieerde Zorgdomein-productlijsten met de actuele
+ * zorgdomein-instellingen.js, zodat gecorrigeerde of verwijderde product-URL's ook
+ * bestaande gebruikers bereiken. De keuze van instellingen blijft gelijk; instellingen
+ * die niet meer bestaan vallen weg.
+ * @returns {Promise<void>}
+ * @throws {Error} als zorgdomein-instellingen.js niet geladen is (opgeslagen menu blijft dan ongemoeid)
+ */
+async function verversZorgdomeinProducten() {
+  if (typeof ZORGDOMEIN_INSTELLINGEN === 'undefined' || !Array.isArray(ZORGDOMEIN_INSTELLINGEN)) {
+    throw new Error('zorgdomein-instellingen.js niet geladen');
+  }
+  const { geselecteerdeInstellingen } = await _api.storage.local.get('geselecteerdeInstellingen');
+  if (!Array.isArray(geselecteerdeInstellingen)) return; // nog geen onboarding: niets te verversen
+
+  const geldig = [];
+  const data = {};
+  for (const id of geselecteerdeInstellingen) {
+    const inst = ZORGDOMEIN_INSTELLINGEN.find(i => i.id === id);
+    if (!inst) continue;
+    geldig.push(id);
+    data[id] = { naam: inst.naam, producten: inst.producten };
+  }
+  await _api.storage.local.set({ geselecteerdeInstellingen: geldig, geselecteerdeInstellingenData: data });
 }
 
 function isSchrijfscriptKey(key) {
@@ -62,6 +88,7 @@ _api.runtime.onInstalled.addListener((details) => {
       }
       if (Object.keys(toSet).length > 0) _api.storage.local.set(toSet);
     });
+    verversZorgdomeinProducten().catch(e => console.warn('[Background] Zorgdomein-menu niet ververst:', e.message));
   }
 
   checkOnboarding();

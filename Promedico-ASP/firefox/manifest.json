@@ -31,6 +31,7 @@
   "background": {
     "scripts": [
       "config.js",
+      "zorgdomein-instellingen.js",
       "background.js"
     ]
   },
