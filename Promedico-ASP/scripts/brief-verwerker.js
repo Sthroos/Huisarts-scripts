@@ -790,7 +790,8 @@
         knop.id = KNOP_ID;
         knop.textContent = '📋 Brief verwerker';
         knop.title = 'Toon de brief verwerker opnieuw';
-        knop.className = 'gwt-Button GEM3CPJDFV GEM3CPJDPRC GEM3CPJDARC';
+        // Stijl van de naastgelegen Promedico-knop overnemen: geobfusceerde GWT-classes wijzigen per build.
+        knop.className = anker.className;
         knop.style.cssText = 'background-color: #0275d8; color: white; font-weight: bold; margin-left: 8px;';
 
         knop.addEventListener('click', () => {

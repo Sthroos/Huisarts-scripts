@@ -186,18 +186,16 @@
     }
 
     function addCopyBSNButton() {
-        const bsnSpans = document.querySelectorAll('span.GEM3CPJDOIC');
+        const infoDiv = document.getElementById('PanelPatientDossierBarCore-lblPatientPersonalInfo');
+        if (!infoDiv) return;
+        if (infoDiv.querySelector('.copy-bsn-btn')) return;
 
-        bsnSpans.forEach(span => {
-            if (span.parentElement.querySelector('.copy-bsn-btn')) return;
+        // Op vast ID + inhoud zoeken i.p.v. GWT-classname: die wijzigt bij elke Promedico-build.
+        const bsnSpan = Array.from(infoDiv.querySelectorAll('span'))
+            .find(span => span.children.length === 0 && geldigBSN(span.textContent.trim()));
+        if (!bsnSpan) return;
 
-            const bsn = span.textContent.trim();
-
-            if (bsn && geldigBSN(bsn)) {
-                const copyBtn = createCopyButton(bsn, 'bsn');
-                span.after(copyBtn);
-            }
-        });
+        bsnSpan.after(createCopyButton(bsnSpan.textContent.trim(), 'bsn'));
     }
 
     function addCopyAddressButton() {
