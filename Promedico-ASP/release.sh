@@ -374,7 +374,7 @@ echo -e "${GREEN}✓${NC} Build klaar"
 
 # ─── Stap 2: Chrome/Edge ZIP + publishing (parallel) ─────────────────────────
 echo ""
-echo -e "${GREEN}[2/4]${NC} Chrome/Edge ZIP maken en publiceren..."
+echo -e "${GREEN}[2/4]${NC} Chrome/Edge publiceren..."
 echo ""
 
 EDGE_RESULT_FILE=$(mktemp)
@@ -383,8 +383,7 @@ AMO_RESULT_FILE=$(mktemp)
 
 # ── Subshell: Chrome/Edge ZIP maken + Edge + Chrome parallel ──────────────────
 (
-    (cd "$SCRIPT_DIR/dist/chrome" && zip -r "$SCRIPT_DIR/Promedico-Helper-Chrome.zip" . -x "*.DS_Store" > /dev/null)
-    echo -e "  ${GREEN}[Chrome/Edge]${NC} ZIP klaar"
+    # ZIP is al vers aangemaakt door build.sh (stap 1)
 
     # Edge en Chrome parallel
     EDGE_CODE=99

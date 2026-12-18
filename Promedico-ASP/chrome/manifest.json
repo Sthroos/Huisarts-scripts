@@ -54,7 +54,6 @@
         "scripts/*.js",
         "tarieven/*.json",
         "config.js",
-        "profiles.js",
         "storage-bridge-client.js",
         "zorgdomein-menu-data.js",
         "zorgdomein-instellingen.js"
