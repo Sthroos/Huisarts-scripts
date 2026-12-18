@@ -16,7 +16,8 @@
 #   dist/firefox-unlisted/  → input voor AMO signing (--channel=unlisted)
 #   dist/firefox-dev/       → lokaal testen (ongezind)
 #   dist/firefox-dev.zip    → sleep naar Firefox Developer Edition
-#   dist/chrome/            → input voor release.sh (Edge + Chrome Web Store)
+#   dist/chrome/            → uitgepakte Chrome/Edge-build
+#   Promedico-Helper-Chrome.zip → Chrome Web Store + Edge (ook gebruikt door release.sh)
 #
 # FIREFOX VERSIES:
 #   listed    → promedico-helper-dev@degrotedokter       — officiële store versie
@@ -89,6 +90,36 @@ copy_browser_files() {
     cp "$BROWSER_DIR/manifest.json"  "$OUT/"
 }
 
+# ─── Hulpfunctie: controleer dat elk bestand uit de manifest in de build zit ───
+# De stores weigeren een pakket met een verwijzing naar een ontbrekend bestand;
+# dat willen we bij het bouwen al weten, niet pas bij het uploaden.
+check_manifest_refs() {
+    local OUT=$1
+    python3 - "$OUT" << 'PYEOF'
+import json, sys
+from pathlib import Path
+out = Path(sys.argv[1])
+m = json.load(open(out / 'manifest.json'))
+refs = list(m.get('icons', {}).values())
+bg = m.get('background', {})
+refs += [bg[k] for k in ('service_worker', 'page') if k in bg] + bg.get('scripts', [])
+for key in ('action', 'browser_action'):
+    a = m.get(key, {})
+    if 'default_popup' in a: refs.append(a['default_popup'])
+    icon = a.get('default_icon')
+    refs += list(icon.values()) if isinstance(icon, dict) else ([icon] if icon else [])
+if 'page' in m.get('options_ui', {}): refs.append(m['options_ui']['page'])
+for cs in m.get('content_scripts', []):
+    refs += cs.get('js', []) + cs.get('css', [])
+for war in m.get('web_accessible_resources', []):
+    refs += war['resources'] if isinstance(war, dict) else [war]
+missing = sorted({r for r in refs if not any(out.glob(r))})
+if missing:
+    print('Manifest verwijst naar ontbrekende bestanden: ' + ', '.join(missing), file=sys.stderr)
+    sys.exit(1)
+PYEOF
+}
+
 # ─── TARGET: firefox (listed — handmatig uploaden op AMO) ─────────────────────
 # Geen update_url — AMO regelt updates zelf voor listed extensies
 # Extension ID: promedico-helper-dev@degrotedokter (historisch, zie kop)
@@ -108,6 +139,7 @@ if listed_ver:
     m['version'] = listed_ver
 json.dump(m, open(path, 'w'), indent=2, ensure_ascii=False)
 PYEOF
+    check_manifest_refs "$OUT"
     local ZIP="$BUILD_DIR/firefox.zip"
     rm -f "$ZIP"
     (cd "$OUT" && zip -r "$SCRIPT_DIR/$ZIP" . -x "*.DS_Store" > /dev/null)
@@ -139,6 +171,7 @@ if unlisted_ver:
     m['version'] = unlisted_ver
 json.dump(m, open(path, 'w'), indent=2, ensure_ascii=False)
 PYEOF
+    check_manifest_refs "$OUT"
     echo -e "  ${GREEN}✓${NC} $OUT/  (unlisted versie: ${VERSION:-ongewijzigd}, listed: ${LISTED_VERSION:-ongewijzigd})"
 }
 
@@ -159,6 +192,7 @@ m['browser_specific_settings']['gecko']['id'] = 'promedico-helper-dev@degrotedok
 m['browser_specific_settings']['gecko'].pop('update_url', None)
 json.dump(m, open(path, 'w'), indent=2, ensure_ascii=False)
 PYEOF
+    check_manifest_refs "$OUT"
     local ZIP="$BUILD_DIR/firefox-dev.zip"
     rm -f "$ZIP"
     (cd "$OUT" && zip -r "$SCRIPT_DIR/$ZIP" . -x "*.DS_Store" > /dev/null)
@@ -172,7 +206,13 @@ build_chrome() {
     local OUT="$BUILD_DIR/chrome"
     copy_shared "$OUT"
     copy_browser_files "chrome" "$OUT"
+    check_manifest_refs "$OUT"
+    # Altijd vers aanmaken: zip -r op een bestaand archief laat verwijderde bestanden staan.
+    local ZIP="Promedico-Helper-Chrome.zip"
+    rm -f "$ZIP"
+    (cd "$OUT" && zip -r "$SCRIPT_DIR/$ZIP" . -x "*.DS_Store" > /dev/null)
     echo -e "  ${GREEN}✓${NC} $OUT/"
+    echo -e "  ${GREEN}✓${NC} $ZIP  ← Chrome Web Store + Edge"
 }
 
 # ─── Build uitvoeren ──────────────────────────────────────────────────────────
@@ -197,6 +237,6 @@ echo ""
 [[ "$TARGET" == "all" || "$TARGET" == "firefox"          ]] && echo -e "  ${GREEN}Firefox listed:${NC}    dist/firefox.zip          → upload op addons.mozilla.org" || true
 [[ "$TARGET" == "all" || "$TARGET" == "firefox-unlisted" ]] && echo -e "  ${BLUE}Firefox unlisted:${NC}  dist/firefox-unlisted/    → release.sh signeert dit (AMO unlisted)" || true
 [[ "$TARGET" == "all" || "$TARGET" == "firefox-dev"      ]] && echo -e "  ${BLUE}Firefox dev:${NC}       dist/firefox-dev.zip      → sleep naar Firefox Developer Edition" || true
-[[ "$TARGET" == "all" || "$TARGET" == "chrome"           ]] && echo -e "  ${GREEN}Chrome/Edge:${NC}       dist/chrome/" || true
+[[ "$TARGET" == "all" || "$TARGET" == "chrome"           ]] && echo -e "  ${GREEN}Chrome/Edge:${NC}       Promedico-Helper-Chrome.zip → Chrome Web Store + Edge" || true
 echo ""
 exit 0
