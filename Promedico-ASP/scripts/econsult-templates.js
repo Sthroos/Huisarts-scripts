@@ -141,10 +141,11 @@
             const wins = [window, window.top];
             for (const w of wins) {
                 try {
-                    const aangemeld = w.document.querySelector('.GEM3CPJDGMC');
+                    // gwt-Label is de vaste GWT-class; de geobfusceerde class wijzigt bij elke Promedico-build.
+                    const aangemeld = Array.from(w.document.querySelectorAll('.gwt-Label'))
+                        .find(el => /^Aangemeld als\s+\S/.test(el.textContent.trim()));
                     if (aangemeld) {
-                        const m = aangemeld.textContent.trim().match(/Aangemeld als\s+(.+)/);
-                        if (m) return m[1].trim();
+                        return aangemeld.textContent.trim().match(/^Aangemeld als\s+(.+)/)[1].trim();
                     }
                     const artsLabel = w.document.getElementById('PanelPatientDossierBarCore-lblPatientArtsInfo');
                     if (artsLabel) {

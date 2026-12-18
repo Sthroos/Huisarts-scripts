@@ -6,10 +6,11 @@
         for (const win of searchWindows) {
             try {
                 if (!win || !win.document) continue;
-                const userDiv = win.document.querySelector('.GEM3CPJDGMC');
-                if (userDiv) {
-                    const match = userDiv.textContent.trim().match(/Aangemeld als\s+(.+)/);
-                    if (match && match[1].trim()) return match[1].trim();
+                // gwt-Label is de vaste GWT-class; de geobfusceerde class wijzigt bij elke Promedico-build.
+                const userLabel = Array.from(win.document.querySelectorAll('.gwt-Label'))
+                    .find(el => /^Aangemeld als\s+\S/.test(el.textContent.trim()));
+                if (userLabel) {
+                    return userLabel.textContent.trim().match(/^Aangemeld als\s+(.+)/)[1].trim();
                 }
             } catch(e) {}
         }
