@@ -525,6 +525,12 @@
     function executeBVOAction() {
         const koerier = _settings.bvoKoerier;
 
+        // Direct bij de klik openen: na de ICPC-afhandeling (kan seconden duren) valt
+        // window.open buiten de user activation en blokkeert Firefox de pop-up.
+        if (koerier) {
+            window.open('https://app.medischelogistiek.nl/#/home', '_blank');
+        }
+
         insertText('contactForm.regelO', 'Uitstrijkje lege artis afgenomen, geen bijzonderheden a vue');
         insertText('contactForm.regelE', 'Bevolkingsonderzoek baarmoederhalskanker');
         insertText('contactForm.regelP', koerier
@@ -540,13 +546,7 @@
             icpcField.dispatchEvent(new Event('blur', { bubbles: true }));
         }
 
-        setICPC(icpcCode, () => {
-            if (koerier) {
-                setTimeout(() => {
-                    window.open('https://app.medischelogistiek.nl/#/home', '_blank');
-                }, 300);
-            }
-        });
+        setICPC(icpcCode);
     }
 
 
