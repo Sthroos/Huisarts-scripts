@@ -81,16 +81,18 @@
 
     // Click the delete button
     function clickDeleteButton(doc) {
-        // The delete button is the one with class "gwt-Button GEM3CPJDO5"
-        // It's button 39 in the list - disabled when nothing selected
-        const deleteButton = doc.querySelector('button.gwt-Button.GEM3CPJDO5');
+        // Verwijderen-knop heeft geen ID; zoeken op tekst i.p.v. GWT-classname (wijzigt per build).
+        // Precies één match vereist: bij twijfel niets verwijderen.
+        const deleteButtons = Array.from(doc.querySelectorAll('button.gwt-Button'))
+            .filter(btn => btn.textContent.trim() === 'Verwijderen');
 
-        if (deleteButton) {
-            deleteButton.click();
-            return true;
+        if (deleteButtons.length !== 1) {
+            alert('Verwijderen-knop niet eenduidig gevonden; er is niets verwijderd.');
+            return false;
         }
 
-        return false;
+        deleteButtons[0].click();
+        return true;
     }
 
     // Main function to auto-delete messages
@@ -124,38 +126,18 @@
             return;
         }
 
-        // The delete button is button index 39 in your list
-        // Let's look for the button container near the search button
-        const searchButton = doc.getElementById('WerklijstBerichtenView-btnZoeken');
-
-        if (!searchButton) {
+        // Actieknoppenbalk via vast ID van de Afdrukken-knop i.p.v. GWT-classnames (wijzigen per build).
+        const afdrukkenButton = doc.getElementById('WerklijstBerichtenView-btnAfdrukken');
+        if (!afdrukkenButton) {
             return;
         }
-
-        // Find the container that has all the action buttons
-        let buttonContainer = searchButton.parentElement;
-        while (buttonContainer && !buttonContainer.className.includes('GEM3CPJDDFC')) {
-            buttonContainer = buttonContainer.parentElement;
-        }
-
-        if (!buttonContainer) {
-            // Try a different approach - look for buttons with the action button class
-            const actionButtons = doc.querySelectorAll('button.gwt-Button.GEM3CPJDKFC');
-
-            if (actionButtons.length > 0) {
-                buttonContainer = actionButtons[0].parentElement;
-            }
-        }
-
-        if (!buttonContainer) {
-            return;
-        }
+        const buttonContainer = afdrukkenButton.parentElement;
 
         // Create the auto-delete button
         const autoDeleteBtn = doc.createElement('button');
         autoDeleteBtn.id = 'auto-delete-berichten-btn';
         autoDeleteBtn.type = 'button';
-        autoDeleteBtn.className = 'gwt-Button GEM3CPJDFV GEM3CPJDEFC';
+        autoDeleteBtn.className = afdrukkenButton.className;
         autoDeleteBtn.textContent = '🗑️ Auto-delete spam';
         autoDeleteBtn.style.cssText = `
             margin-left: 10px;
